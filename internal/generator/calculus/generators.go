@@ -239,37 +239,33 @@ func (g *limitPropertiesGen) Generate(ctx generator.GeneratorContext) generator.
 	fLim := rand.Intn(scale*2) + 1
 	gLim := rand.Intn(scale*2) + 1
 	op := selectMode(ctx, 5)
-	var ans int
-	var opStr, desc string
+	var ans, opStr, desc string
 	switch op {
 	case 0:
-		ans = fLim + gLim
+		ans = strconv.Itoa(fLim + gLim)
 		opStr = "f(x)+g(x)"
-		desc = fmt.Sprintf("lim(f+g) = lim f + lim g = %d+%d=%d.", fLim, gLim, ans)
+		desc = fmt.Sprintf("lim(f+g) = lim f + lim g = %d+%d=%s.", fLim, gLim, ans)
 	case 1:
-		ans = fLim - gLim
+		ans = strconv.Itoa(fLim - gLim)
 		opStr = "f(x)-g(x)"
-		desc = fmt.Sprintf("lim(f-g) = lim f - lim g = %d-%d=%d.", fLim, gLim, ans)
+		desc = fmt.Sprintf("lim(f-g) = lim f - lim g = %d-%d=%s.", fLim, gLim, ans)
 	case 2:
-		ans = fLim * gLim
+		ans = strconv.Itoa(fLim * gLim)
 		opStr = "f(x)·g(x)"
-		desc = fmt.Sprintf("lim(f·g) = lim f · lim g = %d·%d=%d.", fLim, gLim, ans)
+		desc = fmt.Sprintf("lim(f·g) = lim f · lim g = %d·%d=%s.", fLim, gLim, ans)
 	case 3:
 		c := rand.Intn(4) + 2
-		ans = c * fLim
+		ans = strconv.Itoa(c * fLim)
 		opStr = fmt.Sprintf("%d·f(x)", c)
-		desc = fmt.Sprintf("lim(%d·f) = %d·lim f = %d·%d=%d.", c, c, c, fLim, ans)
+		desc = fmt.Sprintf("lim(%d·f) = %d·lim f = %d·%d=%s.", c, c, c, fLim, ans)
 	case 4:
-		if gLim == 0 {
-			gLim = 1
-		}
-		ans = fLim / gLim
+		ans = calcFraction(fLim, gLim)
 		opStr = "f(x)/g(x)"
-		desc = fmt.Sprintf("lim(f/g) = lim f / lim g = %d/%d=%d.", fLim, gLim, ans)
+		desc = fmt.Sprintf("Since lim g = %d is nonzero, divide lim f = %d by lim g: lim(f/g)=%s.", gLim, fLim, ans)
 	}
 	return generator.Problem{
 		Question:    fmt.Sprintf("If \\(\\lim f(x)=%d\\) and \\(\\lim g(x)=%d\\), what is \\(\\lim (%s)\\)?", fLim, gLim, opStr),
-		Answer:      fmt.Sprintf("%d", ans),
+		Answer:      ans,
 		Explanation: desc,
 	}
 }
@@ -992,36 +988,14 @@ type derivImplicitGen struct{}
 
 func (g *derivImplicitGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	scale := int(1 + ctx.Difficulty*5)
-	r := rand.Intn(max(1, scale*2)) + 3
-	a := rand.Intn(max(1, scale*2)) + 1
-	b := r*r - a*a
-	// Ensure integer b
-	for b <= 0 {
-		a = rand.Intn(r) + 1
-		b = r*r - a*a
-	}
-	bSqrt := 1
-	for i := 2; i*i <= b; i++ {
-		if i*i == b {
-			bSqrt = i
-			break
-		}
-	}
-	if bSqrt == 1 {
-		bSqrt = b
-	}
-	// dy/dx = -a/bSqrt
-	gcd := mathutil.GCD(mathutil.Abs(a), bSqrt)
-	num := -a / gcd
-	den := bSqrt / gcd
-	answer := fmt.Sprintf("%d/%d", num, den)
-	if den == 1 {
-		answer = fmt.Sprintf("%d", num)
-	}
+	// Choose a point first so it lies on the circle and y is nonzero.
+	x := rand.Intn(max(1, scale*2)) + 1
+	y := rand.Intn(max(1, scale*2)) + 1
+	answer := calcFraction(-x, y)
 	return generator.Problem{
-		Question:    fmt.Sprintf("Find \\(dy/dx\\) at \\((%d,%d)\\) for \\(x^{2}+y^{2}=%d\\).", a, bSqrt, r*r),
+		Question:    fmt.Sprintf("Find \\(dy/dx\\) at \\((%d,%d)\\) for \\(x^{2}+y^{2}=%d\\).", x, y, x*x+y*y),
 		Answer:      answer,
-		Explanation: fmt.Sprintf("2x+2y·dy/dx=0 → dy/dx=-x/y. At (%d,%d): dy/dx=-%d/%d=%s.", a, bSqrt, a, bSqrt, answer),
+		Explanation: fmt.Sprintf("Differentiating gives 2x+2y·dy/dx=0. At (%d,%d), y is nonzero, so dy/dx=-x/y=%s.", x, y, answer),
 	}
 }
 
@@ -3505,29 +3479,23 @@ type integralVariableLimitsGen struct{}
 func (g *integralVariableLimitsGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	scale := int(1 + ctx.Difficulty*5)
 	p := randRange(ctx.Difficulty, 1, 2+scale)
-	// q is a multiple of p+1 so the chain rule cancels the antiderivative's
-	// denominator and the answer stays an integer multiple of a power of x.
-	k := randRange(ctx.Difficulty, 1, 3)
-	q := k * (p + 1)
+	q := randRange(ctx.Difficulty, 1, 3) * (p + 1)
 	a := randRange(ctx.Difficulty, 0, 3)
+	bound := texPow("x", q)
+	lower, upper := strconv.Itoa(a), bound
+	sign, direction := "", ""
+	if rand.Intn(3) == 0 {
+		lower, upper = upper, lower
+		sign = "-"
+		direction = "A variable lower limit contributes a minus sign. "
+	}
+	// The chain rule contributes q*x^(q-1) at the moving bound x^q.
 	exp := q*p + q - 1
-	body := coefStr(k) + varPow("x", exp)
-	upper := fmt.Sprintf("x^{%d}", q)
-	lower := fmt.Sprintf("%d", a)
-	flipped := rand.Intn(3) == 0
-	if flipped {
-		upper, lower = lower, upper
-		body = "-" + body
-	}
-	dir := ""
-	if flipped {
-		dir = "Flipping the limits introduces a minus sign. "
-	}
 	return generator.Problem{
 		Question: fmt.Sprintf("Find \\(\\frac{d}{dx}\\int_{%s}^{%s} t^{%d}\\,dt\\).", lower, upper, p),
-		Answer:   body,
-		Explanation: fmt.Sprintf("%sFTC part 1 with the chain rule: the integrand at the upper limit times the derivative of the upper limit, "+
-			"\\(%s \\cdot %dx^{%d} = %s\\).", dir, upper, q, q-1, body),
+		Answer:   sign + powTerm(q, exp),
+		Explanation: fmt.Sprintf("%sBy the FTC and the chain rule, \\(%s(%s)^{%d} \\cdot %d%s = %s%d%s\\).",
+			direction, sign, bound, p, q, texPow("x", q-1), sign, q, texPow("x", exp)),
 	}
 }
 
