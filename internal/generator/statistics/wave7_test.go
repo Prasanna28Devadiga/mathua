@@ -69,7 +69,27 @@ func w7Pow(base, exp int) int {
 	return v
 }
 
-func w7Recompute(t *testing.T, p generator.Problem, kind string, kp int) int {
+func w7Recompute(t *testing.T, p generator.Problem, kind string, kp int) string {
+	if kind != "stem_leaf" {
+		return strconv.Itoa(w7IntegerAnswer(t, p, kind, kp))
+	}
+	vals := w7List(t, p, "values")
+	sort.Ints(vals)
+	median := fmt.Sprint(recomputeMedianOf(vals))
+	if p.Facts["median"] != median {
+		t.Fatalf("%s: median fact = %s, want %s", p.Question, p.Facts["median"], median)
+	}
+	switch kp {
+	case 1:
+		return strconv.Itoa(len(vals))
+	case 2:
+		return strconv.Itoa(vals[len(vals)-1] - vals[0])
+	default:
+		return median
+	}
+}
+
+func w7IntegerAnswer(t *testing.T, p generator.Problem, kind string, kp int) int {
 	switch kind {
 	case "two_way_table":
 		switch kp {
@@ -79,17 +99,6 @@ func w7Recompute(t *testing.T, p generator.Problem, kind string, kp int) int {
 			return w7Fact(t, p, "b") + w7Fact(t, p, "d")
 		default:
 			return w7Fact(t, p, "a") + w7Fact(t, p, "b") + w7Fact(t, p, "c") + w7Fact(t, p, "d")
-		}
-	case "stem_leaf":
-		vals := w7List(t, p, "values")
-		sort.Ints(vals)
-		switch kp {
-		case 1:
-			return len(vals)
-		case 2:
-			return vals[len(vals)-1] - vals[0]
-		default:
-			return vals[len(vals)/2]
 		}
 	case "cumulative_frequency":
 		freq := w7List(t, p, "frequencies")
@@ -360,8 +369,8 @@ func TestWave7StatisticsAnswers(t *testing.T) {
 					t.Fatalf("%s kp%d: KPOrdinal = %d", kind, kp, p.KPOrdinal)
 				}
 				want := w7Recompute(t, p, kind, kp)
-				if p.Answer != strconv.Itoa(want) {
-					t.Fatalf("%s kp%d: answer = %s, want %d\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
+				if p.Answer != want {
+					t.Fatalf("%s kp%d: answer = %s, want %s\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
 				}
 				if !strings.Contains(p.Question, "(enter a number)") {
 					t.Fatalf("%s kp%d: question lacks the numeric prompt: %s", kind, kp, p.Question)

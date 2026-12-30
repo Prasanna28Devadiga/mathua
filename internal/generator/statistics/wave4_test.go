@@ -164,17 +164,7 @@ func w4TestStatisticsAnswer(t *testing.T, kind string, kp int, p generator.Probl
 		}
 		return u2
 	case "kaplan_meier":
-		times := w4TestInts(t, p, "times")
-		if kp == 1 {
-			// At the first event time, four subjects are at risk and one event occurs.
-			_ = times
-			return 3
-		}
-		if kp == 2 {
-			return 3
-		}
-		// The survival curve reaches 1/2 at the second event time.
-		return times[1]
+		return recomputeKaplanMeier(t, kp, w4TestInts(t, p, "times"), w4TestInt(t, p, "censored"))
 	case "credible_interval":
 		a0, b0 := w4TestInt(t, p, "prior_alpha"), w4TestInt(t, p, "prior_beta")
 		s, f := w4TestInt(t, p, "successes"), w4TestInt(t, p, "failures")
@@ -226,6 +216,33 @@ func w4TestStatisticsAnswer(t *testing.T, kind string, kp int, p generator.Probl
 		return 1
 	}
 	t.Fatalf("unknown kind %q", kind)
+	return 0
+}
+
+// Each observation leaves the risk set at its recorded time. Only events
+// multiply the survival fraction, which we keep exact to test the median.
+func recomputeKaplanMeier(t *testing.T, kp int, events []int, censored int) int {
+	t.Helper()
+	ledger := append([]int{censored}, events...)
+	sort.Ints(ledger)
+	num, den := 1, 1
+	for i, time := range ledger {
+		if time == censored {
+			continue
+		}
+		risk := len(ledger) - i
+		num *= risk - 1
+		den *= risk
+		switch {
+		case kp == 1 && time == events[0]:
+			return num
+		case kp == 2 && time == events[1]:
+			return risk
+		case kp == 3 && 2*num <= den:
+			return time
+		}
+	}
+	t.Fatalf("no answer for kp%d: events %v, censoring %d", kp, events, censored)
 	return 0
 }
 

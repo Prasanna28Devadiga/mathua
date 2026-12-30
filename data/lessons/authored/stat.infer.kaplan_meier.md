@@ -14,7 +14,7 @@ A censored observation is removed from the risk set after its censoring time. It
 
 ## Find the median survival
 
-The median is the first time the curve reaches one half. If the curve never reaches one half the median is not estimable. The median is read from the step plot.
+The median is the first time the survival curve reaches or falls below one half. If the curve stays above one half, the median is not estimable.
 
 A complete answer states the governing relation, substitutes the given values and reads the result in the language of the problem. Where a second method is available, compare the two results before moving to the next question. The three sections are one chain, and the practice sequence asks one family from each section so the learner keeps the definition, the computation and the interpretation connected.
 
@@ -32,12 +32,12 @@ S(3)=S(2)\cdot\frac{5-2}{5}=\frac56\cdot\frac35=0.5.
 \]
 3. At \(t=5\), three are at risk and one event occurs:
 \[
-S(5)=0.5\cdot\frac{3-1}{3}=0.3333.
+S(5)=0.5\cdot\frac{3-1}{3}=\frac13\approx0.3333.
 \]
-4. At \(t=6\) the subject is censored, so the curve does not step; the risk set falls from three to two.
+4. The event at \(t=5\) leaves two subjects at risk. Censoring at \(t=6\) reduces the risk set from two to one without changing the survival probability.
 5. At \(t=8\), one subject is at risk and one event occurs:
 \[
-S(8)=0.3333\cdot\frac{1-1}{1}=0.
+S(8)=\frac13\cdot\frac{1-1}{1}=0.
 \]
 6. The curve first reaches one half at \(t=3\), so the median survival time is 3.
 

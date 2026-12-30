@@ -1,8 +1,8 @@
 package statistics
 
 // Wave 7 statistics: data summaries, counting rules, further distributions,
-// exact tests and regression diagnostics. Every answer is an integer and every
-// operand is published in Facts so wave7_test.go can recompute it.
+// exact tests and regression diagnostics. Each generator publishes its
+// operands in Facts so wave7_test.go can recompute the answer.
 
 import (
 	"fmt"
@@ -163,8 +163,9 @@ func w7StemLeaf(kp int) generator.Problem {
 	w7I(f, "n", n)
 	w7I(f, "min", vals[0])
 	w7I(f, "max", vals[n-1])
-	median := vals[n/2]
-	w7I(f, "median", median)
+	lo, hi := vals[(n-1)/2], vals[n/2]
+	median := statFormat(float64(lo+hi) / 2)
+	f["median"] = median
 	switch kp {
 	case 1:
 		return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. How many values are there? (enter a number)", w7Join(vals)), strconv.Itoa(n),
@@ -173,8 +174,11 @@ func w7StemLeaf(kp int) generator.Problem {
 		return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. What is the range? (enter a number)", w7Join(vals)), strconv.Itoa(vals[n-1]-vals[0]),
 			fmt.Sprintf("The range is the maximum minus the minimum: %d-%d = %d.", vals[n-1], vals[0], vals[n-1]-vals[0]), f)
 	default:
-		return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. What is the median? (enter a number)", w7Join(vals)), strconv.Itoa(median),
-			fmt.Sprintf("With %d ordered values the median is the value in position %d, which is %d.", n, n/2+1, median), f)
+		q := fmt.Sprintf("A stem-and-leaf plot holds the values %s. What is the median? (enter a number)", f["values"])
+		if n%2 == 0 {
+			return w7S(kp, q, median, fmt.Sprintf("With %d ordered values, average the values in positions %d and %d: (%d + %d)/2 = %s.", n, n/2, n/2+1, lo, hi, median), f)
+		}
+		return w7S(kp, q, median, fmt.Sprintf("With %d ordered values the median is the value in position %d, which is %s.", n, n/2+1, median), f)
 	}
 }
 
@@ -323,8 +327,8 @@ func w7Union(kp int) generator.Problem {
 
 func w7Tree(kp int) generator.Problem {
 	p := w7R(2, 9) * 10
+	r := 100 - p
 	q := w7R(2, 9) * 10
-	r := w7R(2, 9) * 10
 	s := w7R(2, 9) * 10
 	path1 := p * q / 100
 	path2 := r * s / 100
@@ -339,8 +343,8 @@ func w7Tree(kp int) generator.Problem {
 		return w7S(kp, fmt.Sprintf("A two-stage experiment takes a first branch with probability %d%% and then a second branch with probability %d%%. What is the probability of that path, in percent? (enter a number)", p, q), strconv.Itoa(path1),
 			fmt.Sprintf("Multiply along the path: %d/100 * %d/100 = %d/100, or %d percent.", p, q, path1, path1), f)
 	case 2:
-		return w7S(kp, fmt.Sprintf("A tree has one path with probabilities %d%% and %d%%, and a second path with probabilities %d%% and %d%%. What is the combined probability of the two paths, in percent? (enter a number)", p, q, r, s), strconv.Itoa(total),
-			fmt.Sprintf("The paths contribute %d and %d percent, so together they contribute %d percent.", path1, path2, total), f)
+		return w7S(kp, fmt.Sprintf("A tree splits into two branches. A path through one branch has probabilities %d%% then %d%%. A path through the other has probabilities %d%% then %d%%. What is the combined probability of the two paths, in percent? (enter a number)", p, q, r, s), strconv.Itoa(total),
+			fmt.Sprintf("Multiply along each path, then add because the paths are disjoint: %d%% of %d%% plus %d%% of %d%% gives %d%% + %d%% = %d%%.", q, p, s, r, path1, path2, total), f)
 	default:
 		return w7S(kp, fmt.Sprintf("A tree has one path with probabilities %d%% and %d%%. What is the probability of not taking that path, in percent? (enter a number)", p, q), strconv.Itoa(complement),
 			fmt.Sprintf("The path has probability %d percent, so its complement is %d percent.", path1, complement), f)
