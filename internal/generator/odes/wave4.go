@@ -115,8 +115,8 @@ func w4Homogeneous(kp int) generator.Problem {
 	w4OI(f, "y1", k)
 	switch kp {
 	case 1:
-		return w4O(kp, fmt.Sprintf("For \\(y'=(%d x + %d y)/x\\), after writing \\(v=y/x\\), what is the coefficient of \\(v\\) in the numerator?", a, b), strconv.Itoa(b),
-			fmt.Sprintf("Substitute \\(y=vx\\): the numerator is \\(%dx+%d(vx)=x(%d+%dv)\\), so the coefficient is %d.", a, b, a, b, b), f)
+		return w4O(kp, fmt.Sprintf(`For \(y'=(%d x + %d y)/x\), substitute \(y=xv\) and cancel \(x\) to write \(y'=F(v)\). What is the coefficient of \(v\) in \(F(v)\)?`, a, b), strconv.Itoa(b),
+			fmt.Sprintf(`Dividing \(%dx+%dxv\) by \(x\) gives \(F(v)=%d+%dv\). The coefficient of \(v\) is %d before subtracting \(v\) to solve for \(xv'\).`, a, b, a, b, b), f)
 	case 2:
 		return w4O(kp, fmt.Sprintf("For \\(y'=(%d x + %d y)/x\\), after \\(v=y/x\\), what is the constant term in \\(x v'=(a+(b-1)v)\\)?", a, b), strconv.Itoa(a),
 			fmt.Sprintf("The equation reduces to \\(x v'=%d+(%d-1)v\\), whose constant term is %d.", a, b, a), f)
@@ -262,11 +262,11 @@ func w4InitialFinal(kp int) generator.Problem {
 	w4OI(f, "k", k)
 	switch kp {
 	case 1:
-		return w4O(kp, fmt.Sprintf("For \\(Y(s)=(%d s+%d)/(s+%d)\\), what is the initial value \\(y(0)\\)?", a, b, b), strconv.Itoa(a),
-			fmt.Sprintf("The initial value theorem gives \\(\\lim_{s\\to\\infty}sY(s)=%d\\).", a), f)
+		return w4O(kp, fmt.Sprintf(`For \(Y(s)=(%d s+%d)/(s(s+%d))\), what is the initial value \(y(0^+)\)?`, a, b, b), strconv.Itoa(a),
+			fmt.Sprintf(`Cancel the factor \(s\): \(sY(s)=(%d s+%d)/(s+%d)\). As \(s\to\infty\), the ratio of leading coefficients gives \(y(0^+)=%d\).`, a, b, b, a), f)
 	case 2:
-		return w4O(kp, fmt.Sprintf("For \\(Y(s)=%d/(s+%d)\\), what is the final value \\(y(\\infty)\\)?", a*k, b), strconv.Itoa(a*k/b),
-			fmt.Sprintf("The final value is \\(\\lim_{s\\to0}sY(s)=%d/%d=%d\\).", a*k, b, a*k/b), f)
+		return w4O(kp, fmt.Sprintf(`For \(Y(s)=%d/(s(s+%d))\), what is the final value \(y(\infty)\)?`, a*k, b), strconv.Itoa(a*k/b),
+			fmt.Sprintf(`The only pole of \(sY(s)=%d/(s+%d)\) is \(-%d\). The final value is \(\lim_{s\to0^+}sY(s)=%d/%d=%d\).`, a*k, b, b, a*k, b, a*k/b), f)
 	default:
 		stable := 1
 		if b < 0 {
