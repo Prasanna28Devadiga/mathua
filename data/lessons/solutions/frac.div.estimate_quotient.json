@@ -12,8 +12,13 @@
     },
     {
       "fact": "",
-      "say": "Rewriting the division as multiplication by the reciprocal places the quotient on the same scale as whole numbers and benchmarks."
+      "say": "Multiply the dividend by the reciprocal of the divisor to find the exact quotient."
+    },
+    {
+      "fact": "reason",
+      "optional": true,
+      "say": "[[reason]]"
     }
   ],
-  "answer": "So the value asked for is [[answer]]."
+  "answer": "Enter [[answer]]."
 }

@@ -12,6 +12,38 @@ import (
 	"github.com/chuma-beep/mathua/internal/mathutil"
 )
 
+// The first common divisor above 1 need not be the greatest: the LCM of
+// 9 and 9 is 9, not 27. Find the first shared multiple by counting up.
+func TestFactorMultipleLeastCommonMultiple(t *testing.T) {
+	reg := arithRegistry(t)
+	seen := map[[2]int]bool{}
+	for seed := int64(1); seed <= 4096; seed++ {
+		p, err := reg.GenerateContext("arith.factor.multiple", generator.GeneratorContext{KPOrdinal: 3, Seed: seed})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var a, b int
+		if _, err := fmt.Sscanf(p.Question, "What is the least common multiple of %d and %d?", &a, &b); err != nil || a <= 0 || b <= 0 {
+			t.Fatalf("unexpected LCM question: %q", p.Question)
+		}
+		seen[[2]int{a, b}] = true
+		want := a
+		for want%b != 0 {
+			want += a
+		}
+		if p.Answer != strconv.Itoa(want) || p.Facts["answer"] != p.Answer || !strings.HasSuffix(p.Explanation, fmt.Sprintf(" %d.", want)) {
+			t.Fatalf("%q answered %s, want %d: %s", p.Question, p.Answer, want, p.Explanation)
+		}
+	}
+	for a := 2; a <= 9; a++ {
+		for b := 3; b <= 11; b++ {
+			if !seen[[2]int{a, b}] {
+				t.Errorf("did not exercise LCM(%d, %d)", a, b)
+			}
+		}
+	}
+}
+
 func TestEstimateQuotientCaseOneRoundsDividendToHundred(t *testing.T) {
 	g := &arithBridgeGen{kind: "estimate_quotient"}
 	re := regexp.MustCompile(`Estimate (\d+) divided by (\d+)`)

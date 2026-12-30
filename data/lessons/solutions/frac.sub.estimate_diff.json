@@ -8,12 +8,17 @@
     },
     {
       "fact": "",
-      "say": "Each fraction sits between two whole numbers, so rounding both before subtracting gives a difference close to the exact one."
+      "say": "Use a common denominator and subtract the numerators. Rounding the two fractions first can change the nearest benchmark."
     },
     {
       "fact": "",
       "say": "The absolute difference is the distance between them, with no sign attached."
+    },
+    {
+      "fact": "reason",
+      "optional": true,
+      "say": "[[reason]]"
     }
   ],
-  "answer": "So the value asked for is [[answer]]."
+  "answer": "Enter [[answer]]."
 }

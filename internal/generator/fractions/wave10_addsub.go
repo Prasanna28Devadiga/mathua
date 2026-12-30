@@ -254,37 +254,43 @@ func w10MissingSubtrahend(kp int) generator.Problem {
 	}
 }
 
+func w10EstimatePair() (a, b, c, d int) {
+	b = []int{2, 3, 4, 6}[w10R(0, 3)]
+	d = []int{2, 3, 4, 6}[w10R(0, 3)]
+	a = w10R(1, b-1)
+	c = w10R(1, d-1)
+	return a, b, c, d
+}
+
 func w10EstimateDiff(kp int) generator.Problem {
-	b := []int{2, 3, 4, 6}[w10R(0, 3)]
-	d := []int{2, 3, 4, 6}[w10R(0, 3)]
-	a := w10R(1, b-1)
-	c := w10R(1, d-1)
-	num := a*d - c*b
-	if num < 0 {
-		num = -num
-	}
-	den := b * d
-	switch kp {
-	case 1:
-		code := 0
-		if num*2 > den {
-			code = 2
-		} else if num*2 == den {
-			code = 1
+	for {
+		a, b, c, d := w10EstimatePair()
+		// Print the larger fraction first so the subtraction is the distance.
+		if a*d < c*b {
+			a, b, c, d = c, d, a, b
 		}
-		return w10Problem(kp, fmt.Sprintf("Is the difference %d/%d - %d/%d closest to 0, 1/2 or 1? Enter 0, 1 or 2.", a, b, c, d), code,
-			fmt.Sprintf("The absolute difference is %d/%d, which is closest to the benchmark at code %d.", num, den, code), "a", a, "b", b, "c", c, "d", d)
-	case 2:
-		q := (num + den/2) / den
-		return w10Problem(kp, fmt.Sprintf("Estimate the difference %d/%d - %d/%d as a whole number.", a, b, c, d), q,
-			fmt.Sprintf("The absolute difference is %d/%d, which rounds to %d.", num, den, q), "a", a, "b", b, "c", c, "d", d)
-	default:
-		code := 0
-		if num*2 < den {
-			code = 1
+		num, den := a*d-c*b, b*d
+		switch kp {
+		case 1:
+			code, unique := w10NearestBenchmark(num, den)
+			if !unique {
+				continue
+			}
+			reason := fmt.Sprintf("The difference is %d/%d, which is closest to %s.", num, den, w10Benchmarks[code])
+			return w10Problem(kp, fmt.Sprintf("Is the difference %d/%d - %d/%d closest to 0, 1/2 or 1? Enter 0, 1 or 2.", a, b, c, d), code,
+				reason, "a", a, "b", b, "c", c, "d", d, "reason", reason)
+		case 2:
+			q := (num + den/2) / den
+			return w10Problem(kp, fmt.Sprintf("Estimate the difference %d/%d - %d/%d as a whole number.", a, b, c, d), q,
+				fmt.Sprintf("The absolute difference is %d/%d, which rounds to %d.", num, den, q), "a", a, "b", b, "c", c, "d", d)
+		default:
+			code := 0
+			if num*2 < den {
+				code = 1
+			}
+			return w10Problem(kp, fmt.Sprintf("Is the difference %d/%d - %d/%d less than 1/2? Enter 1 for yes and 0 for no.", a, b, c, d), code,
+				fmt.Sprintf("The absolute difference is %d/%d, which is %s 1/2.", num, den, map[bool]string{true: "less than", false: "not less than"}[num*2 < den]), "a", a, "b", b, "c", c, "d", d)
 		}
-		return w10Problem(kp, fmt.Sprintf("Is the difference %d/%d - %d/%d less than 1/2? Enter 1 for yes and 0 for no.", a, b, c, d), code,
-			fmt.Sprintf("The absolute difference is %d/%d, which is %s 1/2.", num, den, map[bool]string{true: "less than", false: "not less than"}[num*2 < den]), "a", a, "b", b, "c", c, "d", d)
 	}
 }
 

@@ -8,12 +8,17 @@
     },
     {
       "fact": "",
-      "say": "Half of the denominator marks the halfway point: a numerator below it sits nearer 0 and a numerator above it sits nearer 1."
+      "say": "When 0 and 1 are the only choices, their midpoint is 1/2."
     },
     {
       "fact": "",
-      "say": "Comparing the distance to each benchmark shows which one is closest."
+      "say": "When 1/2 is also a choice, the midpoints are 1/4 and 3/4. Values strictly between them are closest to 1/2."
+    },
+    {
+      "fact": "reason",
+      "optional": true,
+      "say": "[[reason]]"
     }
   ],
-  "answer": "So the value asked for is [[answer]]."
+  "answer": "Enter [[answer]]."
 }

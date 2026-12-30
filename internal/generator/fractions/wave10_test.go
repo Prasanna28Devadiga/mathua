@@ -26,6 +26,15 @@ func w10RoundDiv(num, den int) int {
 	return (num + den/2) / den
 }
 
+// Borrow a unit when the larger whole part has the smaller fraction.
+func w10GapByBorrowing(w1, a, b, w2, c, d int) int {
+	units := mathutil.Abs(w1 - w2)
+	if (w1 > w2 && a*d < c*b) || (w2 > w1 && c*b < a*d) {
+		units--
+	}
+	return units
+}
+
 // w10Recompute derives the answer from the published facts alone, so a change
 // in a generator cannot silently pass with a stale answer.
 func w10Recompute(kind string, kp int, f map[string]string) int {
@@ -127,19 +136,7 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 			return 0
 		}
 		if kp == 2 {
-			d0 := n
-			d1 := 2*n - den
-			if d1 < 0 {
-				d1 = -d1
-			}
-			d2 := den - n
-			if d1 <= d0 && d1 <= d2 {
-				return 1
-			}
-			if d2 < d0 && d2 < d1 {
-				return 2
-			}
-			return 0
+			return w10NearestByDistance(n, den)
 		}
 		gap := n - 4
 		if gap < 0 {
@@ -280,13 +277,7 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 		}
 		den := b * get("d")
 		if kp == 1 {
-			if num*2 > den {
-				return 2
-			}
-			if num*2 == den {
-				return 1
-			}
-			return 0
+			return w10NearestByDistance(num, den)
 		}
 		if kp == 2 {
 			return w10RoundDiv(num, den)
@@ -361,14 +352,7 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 	case "estimate_product":
 		num, den := a*get("c"), b*get("d")
 		if kp == 1 {
-			// Nearest of 0, 1/2 and 1; an exact quarter is redrawn.
-			if 4*num > 3*den {
-				return 2
-			}
-			if 4*num > den {
-				return 1
-			}
-			return 0
+			return w10NearestByDistance(num, den)
 		}
 		if kp == 2 {
 			if num*2 < den {
@@ -473,13 +457,7 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 			}
 			return 0
 		}
-		if num*2 > den {
-			return 2
-		}
-		if num*2 == den {
-			return 1
-		}
-		return 0
+		return w10NearestByDistance(num, den)
 	case "complex_simplify":
 		num, den := a*get("d"), b*get("c")
 		g := mathutil.GCD(num, den)
@@ -539,6 +517,9 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 		return 0
 	case "mixed_compare":
 		if kp == 1 {
+			if get("w1") == get("w2") {
+				return -1
+			}
 			if get("w2") > get("w1") {
 				return 2
 			}
@@ -552,11 +533,7 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 			}
 			return 1
 		}
-		diff := get("w1") - get("w2")
-		if diff < 0 {
-			diff = -diff
-		}
-		return diff
+		return w10GapByBorrowing(get("w1"), a, b, get("w2"), c, d)
 	case "mixed_negative":
 		imp := get("w")*b + a
 		if kp == 1 {
@@ -614,11 +591,7 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 		return (get("w")*b + a) * 100 / b
 	case "mixed_word_compare":
 		if kp == 3 {
-			diff := get("w1") - get("w2")
-			if diff < 0 {
-				diff = -diff
-			}
-			return diff
+			return w10GapByBorrowing(get("w1"), a, b, get("w2"), c, d)
 		}
 		left := float64(get("w1")) + float64(a)/float64(b)
 		right := float64(get("w2")) + float64(get("c"))/float64(get("d"))

@@ -4,15 +4,20 @@
   "steps": [
     {
       "fact": "w1",
-      "say": "The first quantity is [[w1]] whole units and [[a]]/[[b]], and the second is [[w2]] whole units and [[c]]/[[d]]."
+      "say": "The quantities are [[w1]] [[a]]/[[b]] and [[w2]] [[c]]/[[d]]."
     },
     {
       "fact": "",
-      "say": "The whole parts settle most comparisons, because a larger whole unit makes a larger quantity."
+      "say": "Compare the whole parts first. If they match, compare the fractions."
     },
     {
       "fact": "",
-      "say": "When the whole parts match the fractional parts decide, and cross multiplication compares them exactly."
+      "say": "To count whole units in a gap, subtract the smaller mixed number from the larger one before taking the whole part."
+    },
+    {
+      "fact": "reason",
+      "optional": true,
+      "say": "[[reason]]"
     }
   ],
   "answer": "So the value asked for is [[answer]]."
