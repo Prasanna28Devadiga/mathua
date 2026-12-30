@@ -592,19 +592,26 @@ func w26Dirichlet(o int) generator.Problem {
 }
 
 func w26Copula(o int) generator.Problem {
-	d := w26N(2, 15)
-	theta := w26N(1, 20)
 	f := map[string]string{}
-	w26I(f, "d", d)
-	w26I(f, "theta", theta)
-	switch o {
-	case 1:
+	if o == 1 {
+		d := w26N(2, 15)
+		w26I(f, "d", d)
 		return w26P(o, fmt.Sprintf("For the independence copula in dimension %d, the value at $(1/2,\\dots,1/2)$ is $1/m$. What is the integer $m$?", d), strconv.Itoa(w26Pow(2, d)), "The independence copula is the product of its arguments, so at \\(d\\) arguments equal to \\(1/2\\) its value is \\((1/2)^d=1/2^d\\).", f)
-	case 2:
-		return w26P(o, fmt.Sprintf("The Farlie-Gumbel-Morgenstern copula is $C(u,v)=uv(1+\\theta(1-u)(1-v))$ with $\\theta=%d$. What is $16C(1/2,1/2)$?", theta), strconv.Itoa(theta+4), "Substitute \\(u=v=1/2\\): \\(C(1/2,1/2)=\\frac14(1+\\theta/4)\\), and multiplying by 16 gives \\(4+\\theta\\).", f)
-	default:
-		return w26P(o, fmt.Sprintf("The Farlie-Gumbel-Morgenstern copula has density $c(u,v)=1+\\theta(1-2u)(1-2v)$. If $\\theta=%d$, what is $c(0,0)$?", theta), strconv.Itoa(theta+1), "At \\(u=v=0\\), both factors \\((1-2u)\\) and \\((1-2v)\\) equal one, so \\(c(0,0)=1+\\theta\\).", f)
 	}
+
+	// FGM requires |theta| <= 1. Use tenths to vary the dependence while
+	// keeping both scaled answers integral.
+	tenths := w26N(-10, 10)
+	theta := fmt.Sprintf("%.1f", float64(tenths)/10)
+	f["theta"] = theta
+	if o == 2 {
+		answer := 40 + tenths
+		return w26P(o, fmt.Sprintf("The Farlie-Gumbel-Morgenstern copula is $C(u,v)=uv(1+\\theta(1-u)(1-v))$ with $\\theta=%s$. What is $160C(1/2,1/2)$?", theta), strconv.Itoa(answer),
+			fmt.Sprintf("Substitute $u=v=1/2$ to get $C(1/2,1/2)=(1+\\theta/4)/4$. Thus $160C(1/2,1/2)=40+10\\theta=%d$.", answer), f)
+	}
+	answer := 10 + tenths
+	return w26P(o, fmt.Sprintf("The Farlie-Gumbel-Morgenstern copula has density $c(u,v)=1+\\theta(1-2u)(1-2v)$. If $\\theta=%s$, what is $10c(0,0)$?", theta), strconv.Itoa(answer),
+		fmt.Sprintf("At $u=v=0$ both factors are one, so $c(0,0)=1+\\theta$ and $10c(0,0)=10+10\\theta=%d$.", answer), f)
 }
 
 func w26Wishart(o int) generator.Problem {
@@ -759,7 +766,11 @@ func w26Records(o int) generator.Problem {
 		j := w26N(2, 9)
 		w26I(f, "k", k)
 		w26I(f, "j", j)
-		return w26P(o, fmt.Sprintf("In a random sequence, record indicators are independent and position $i$ is a record with probability $1/i$. For positions %d and %d, the probability that both are records is $1/m$. What is $m$?", k, j), strconv.Itoa(k*j), "Independence multiplies the probabilities: \\((1/k)(1/j)=1/(kj)\\).", f)
+		q := fmt.Sprintf("In an i.i.d. sequence of continuous observations, position $i$ is a record with probability $1/i$. Record indicators at distinct positions are independent. For positions %d and %d, the probability that both are records is $1/m$. What is $m$?", k, j)
+		if k == j {
+			return w26P(o, q, strconv.Itoa(k), fmt.Sprintf("Both indices refer to the same event. Its probability is $1/%d$, so $m=%d$.", k, k), f)
+		}
+		return w26P(o, q, strconv.Itoa(k*j), fmt.Sprintf("The positions are distinct, so independence gives $(1/%d)(1/%d)=1/%d$.", k, j, k*j), f)
 	}
 }
 

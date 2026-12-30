@@ -444,8 +444,11 @@ func w6BayesRisk(kp int) generator.Problem {
 		if r2 < r1 {
 			action = 2
 		}
-		return w6PM(kp, fmt.Sprintf("For the two actions with scaled risks %d and %d, which action is the Bayes action? Enter 1 or 2.", r1, r2), strconv.Itoa(action),
-			"Choose the action with the smaller risk.", f)
+		explanation := fmt.Sprintf("Action %d has the smaller risk, so it is the Bayes action.", action)
+		if r1 == r2 {
+			explanation = fmt.Sprintf("Both actions minimize risk because both scaled risks are %d. The tie-break selects action 1.", r1)
+		}
+		return w6PM(kp, fmt.Sprintf("Actions 1 and 2 have scaled risks %d and %d respectively. Which action minimizes Bayes risk? If the risks tie, choose action 1. Enter 1 or 2.", r1, r2), strconv.Itoa(action), explanation, f)
 	}
 }
 

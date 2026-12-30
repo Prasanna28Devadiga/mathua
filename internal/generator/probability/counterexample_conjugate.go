@@ -46,14 +46,19 @@ func bayesConjugateCounterexample() generator.Problem {
 	public := make([]proof.Candidate, 0, len(order))
 	key := make([]proof.CandidateVerdict, 0, len(order))
 	lines := make([]string, 0, len(order))
+	var counterexamples []string
 	for pos, canonical := range order {
 		id := fmt.Sprintf("c%d", pos+1)
 		public = append(public, proof.Candidate{ID: id, Statement: candidates[canonical]})
-		key = append(key, proof.CandidateVerdict{ID: id, HypothesesHold: verdicts[canonical][0], ConclusionHolds: verdicts[canonical][1]})
+		verdict := proof.CandidateVerdict{ID: id, HypothesesHold: verdicts[canonical][0], ConclusionHolds: verdicts[canonical][1]}
+		key = append(key, verdict)
+		if verdict.HypothesesHold && !verdict.ConclusionHolds {
+			counterexamples = append(counterexamples, fmt.Sprint(pos+1))
+		}
 		lines = append(lines, fmt.Sprintf("%d. %s", pos+1, candidates[canonical]))
 	}
 
-	prompt := "Claim: for a Beta(a,b) prior, a nonempty sample of size n, and a sample proportion different from the prior mean, the posterior mean is closer to the sample proportion than the prior mean is if and only if n > a+b. Which configuration is a counterexample?"
+	prompt := "Claim: For a Beta(a,b) prior and a nonempty sample of size n with a sample proportion different from the prior mean, the posterior mean is closer to the sample proportion than the prior mean is if and only if n > a+b. Select one counterexample."
 	env := proof.Envelope{
 		Version: proof.Version,
 		Public:  proof.PublicItem{Version: proof.Version, Kind: proof.KindCounterexample, Prompt: prompt, Candidates: public},
@@ -66,7 +71,7 @@ func bayesConjugateCounterexample() generator.Problem {
 	return generator.Problem{
 		Question:    prompt + "\n\n" + strings.Join(lines, "\n"),
 		Answer:      string(data),
-		Explanation: "The posterior mean places weight n/(a+b+n) on the sample proportion and (a+b)/(a+b+n) on the prior mean. For every nonempty sample that weight on the sample is positive; when the sample proportion differs from the prior mean, the posterior mean lies strictly between them and is therefore closer, regardless of whether n exceeds a+b. The second configuration satisfies the claim; the first, third and fourth violate it with n <= a+b; the fifth has an empty sample.",
+		Explanation: "The posterior mean places weight n/(a+b+n) on the sample proportion and (a+b)/(a+b+n) on the prior mean. For every nonempty sample that weight on the sample is positive; when the sample proportion differs from the prior mean, the posterior mean lies strictly between them and is therefore closer, regardless of whether n exceeds a+b. The claim therefore fails for the nonempty samples with n <= a+b. The empty sample does not meet the hypotheses. Counterexamples: " + strings.Join(counterexamples, ", ") + ".",
 		GradingType: "proof",
 	}
 }

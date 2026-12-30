@@ -2,6 +2,7 @@ package probability
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -66,5 +67,43 @@ func TestBayesConjugateMixesNumericAndCounterexampleItems(t *testing.T) {
 	}
 	if proofs < 50 || numeric < 50 {
 		t.Fatalf("distribution collapsed: proof=%d numeric=%d in 200 draws", proofs, numeric)
+	}
+}
+
+func TestPrintedConjugateCounterexamples(t *testing.T) {
+	reg := probRegistry(t)
+	for i := 0; i < 1000; i++ {
+		p := printedKP(t, reg, "prob.bayes.conjugate", 2, i)
+		env, err := proof.ParseEnvelope([]byte(p.Answer))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var positions []string
+		for j, c := range env.Public.Candidates {
+			if !strings.Contains(p.Question, fmt.Sprintf("%d. %s", j+1, c.Statement)) {
+				t.Fatalf("missing candidate %d: %s", j+1, p.Question)
+			}
+			var a, b, successes, n int
+			_, size, _ := strings.Cut(c.Statement, "(n = ")
+			if _, err := fmt.Sscanf(c.Statement, "Beta(%d,%d), %d", &a, &b, &successes); err != nil {
+				t.Fatal(c.Statement)
+			}
+			if _, err := fmt.Sscanf(size, "%d)", &n); err != nil {
+				t.Fatal(c.Statement)
+			}
+			// A nonempty sample with a distinct mean always pulls the posterior
+			// toward that mean. This contradicts the claim exactly when n <= a+b.
+			want := n > 0 && successes*(a+b) != a*n && n <= a+b
+			res := env.Grade(&proof.Submission{Version: proof.Version, Kind: proof.KindCounterexample, CandidateID: c.ID})
+			if res.Unavailable || res.Correct != want {
+				t.Fatalf("%s: got %+v, want counterexample=%t", c.Statement, res, want)
+			}
+			if want {
+				positions = append(positions, fmt.Sprint(j+1))
+			}
+		}
+		if !strings.Contains(p.Explanation, "Counterexamples: "+strings.Join(positions, ", ")+".") {
+			t.Fatalf("%s: want counterexamples %v, got %s", p.Question, positions, p.Explanation)
+		}
 	}
 }

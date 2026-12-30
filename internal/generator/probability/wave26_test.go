@@ -284,11 +284,14 @@ func TestWave26AnswersRecompute(t *testing.T) {
 			if kp == 1 {
 				return w26Pow(2, wave26Fact(t, p, "d"))
 			}
-			th := wave26Fact(t, p, "theta")
-			if kp == 2 {
-				return th + 4
+			th, err := strconv.ParseFloat(p.Facts["theta"], 64)
+			if err != nil || th < -1 || th > 1 {
+				t.Fatalf("invalid FGM parameter: %v", p.Facts)
 			}
-			return th + 1
+			if kp == 2 {
+				return 40 + int(10*th)
+			}
+			return 10 + int(10*th)
 		}},
 		{"prob.mv.wishart", func(t *testing.T, p generator.Problem, kp int) int {
 			d := wave26Fact(t, p, "d")
@@ -349,7 +352,11 @@ func TestWave26AnswersRecompute(t *testing.T) {
 				}
 				return num
 			}
-			return wave26Fact(t, p, "k") * wave26Fact(t, p, "j")
+			k, j := wave26Fact(t, p, "k"), wave26Fact(t, p, "j")
+			if k == j {
+				return k
+			}
+			return k * j
 		}},
 		{"prob.comb.permutation", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave26Fact(t, p, "n")

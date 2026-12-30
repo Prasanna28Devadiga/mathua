@@ -276,7 +276,7 @@ func martingaleProblem() generator.Problem {
 		{"A martingale models a fair game", true, "the expected next value equals the current value"},
 		{"A submartingale satisfies $E[X_{n+1} \\mid F_n] \\ge X_n$", true, "the definition of a submartingale"},
 		{"A supermartingale satisfies $E[X_{n+1} \\mid F_n] \\le X_n$", true, "the definition of a supermartingale"},
-		{"Every martingale is a submartingale", false, "equality is a special case, not the general one"},
+		{"Every martingale is a submartingale", true, "equality in the martingale condition satisfies the submartingale inequality $E[X_{n+1} \\mid F_n] \\ge X_n$"},
 		{"Optional stopping holds for every martingale and every stopping time", false, "integrability or boundedness conditions are needed"},
 		{"A martingale has constant expectation", true, "$E[X_n] = E[X_0]$ when integrable"},
 		{"A martingale must be a sequence of independent variables", false, "only the conditional expectations are constrained"},
