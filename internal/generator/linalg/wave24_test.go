@@ -277,7 +277,7 @@ func TestWave24AnswersRecompute(t *testing.T) {
 				return n - r
 			}
 			if kp == 3 {
-				return 1
+				return 0
 			}
 			return r
 		}},
@@ -357,6 +357,9 @@ func TestWave24AnswersRecompute(t *testing.T) {
 			if kp == 2 {
 				return wave24Fact(t, p, "n")
 			}
+			if kp == 3 {
+				return wave24Fact(t, p, "c") / wave24Fact(t, p, "scale")
+			}
 			return 1
 		}},
 		{"linalg.func.invariant", func(t *testing.T, p generator.Problem, kp int) int {
@@ -381,7 +384,7 @@ func TestWave24AnswersRecompute(t *testing.T) {
 			if kp == 2 {
 				return k
 			}
-			return 1
+			return n - k
 		}},
 		{"linalg.func.direct_sum", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
@@ -546,7 +549,7 @@ func TestWave24AnswersRecompute(t *testing.T) {
 		}},
 		{"linalg.stab.condition_error", func(t *testing.T, p generator.Problem, kp int) int {
 			k, d := wave24Fact(t, p, "k"), wave24Fact(t, p, "d")
-			if kp == 1 {
+			if kp != 3 {
 				return k
 			}
 			return d

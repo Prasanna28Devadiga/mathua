@@ -204,7 +204,9 @@ func w24Tensor(kp int) generator.Problem {
 	case 2:
 		return w24P(kp, fmt.Sprintf("How many basis elements does the tensor product of spaces of dimensions %d and %d have?", m, n), strconv.Itoa(m*n), "Basis pairs give the basis.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("How many bilinear maps on a %d-dimensional space and a %d-dimensional space does the universal property convert into linear maps?", m, n), "1", "The universal property gives a unique linear map.", f)
+		return w24P(kp,
+			fmt.Sprintf(`Let U and V be real vector spaces of dimensions %d and %d. Fix a bilinear map \(B:U\times V\to\mathbb{R}\). How many linear maps \(T:U\otimes V\to\mathbb{R}\) satisfy \(T(u\otimes v)=B(u,v)\) for all \(u\in U\) and \(v\in V\)?`, m, n), "1",
+			fmt.Sprintf(`The universal property gives a linear map for this fixed \(B\). Its values on all %d basis tensors are prescribed, so there is exactly one such map.`, m*n), f)
 	}
 }
 
@@ -255,6 +257,12 @@ func w24Wedge(kp int) generator.Problem {
 	}
 }
 
+func w24FieldOrder() int {
+	// All prime powers in the original range, including extension fields.
+	orders := [...]int{2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19, 23, 25, 27, 29, 31, 32, 37}
+	return orders[rand.Intn(len(orders))]
+}
+
 func w24Alternating(kp int) generator.Problem {
 	n := w24N(2, 60)
 	if kp == 1 {
@@ -268,11 +276,13 @@ func w24Alternating(kp int) generator.Problem {
 	case 1:
 		return w24P(kp, fmt.Sprintf("How many independent alternating %d-forms exist on a %d-dimensional space?", k, n), strconv.Itoa(w24Binom(n, k)), "The dimension is C(n,k).", f)
 	case 2:
-		k = w24N(2, 12)
-		q := w24N(2, 40)
+		k = w24N(2, min(n, 12))
+		q := w24FieldOrder()
 		w24I(f, "k", k)
 		w24I(f, "q", q)
-		return w24P(kp, fmt.Sprintf("An alternating %d-form over a field of %d elements has how many orderings of its %d arguments?", k, q, k), strconv.Itoa(w24Fact(k)), "The arguments may be permuted in k factorial ways.", f)
+		ways := w24Fact(k)
+		return w24P(kp, fmt.Sprintf("An alternating %d-form on a %d-dimensional space over a field of %d elements has how many permutations of its argument slots?", k, n, q), strconv.Itoa(ways),
+			fmt.Sprintf(`There are %d choices for the first position, one fewer for the next and so on. This gives \(%d! = %d\) permutations, regardless of the field.`, k, k, ways), f)
 	default:
 		return w24P(kp, fmt.Sprintf("What is the dimension of the space of alternating %d-forms on a %d-dimensional space, when the form has top degree?", n, n), "1", "The top exterior power is one-dimensional.", f)
 	}
@@ -292,13 +302,15 @@ func w24Pfaffian(kp int) generator.Problem {
 		w24I(f, "k", k)
 		return w24P(kp, fmt.Sprintf("A Pfaffian is defined for an alternating matrix of order 2k with k=%d. What is the order?", k), strconv.Itoa(2*k), "The order is twice k.", f)
 	case 2:
-		q := w24N(2, 40)
+		q := w24FieldOrder()
 		w24I(f, "q", q)
-		return w24P(kp, fmt.Sprintf("How many perfect matchings pair the %d indices of an alternating matrix of order %d over a field of %d elements?", 2*m, 2*m, q), strconv.Itoa(double), "The count is the double factorial (2m-1)!!.", f)
+		return w24P(kp, fmt.Sprintf("How many perfect matchings pair the %d indices of an alternating matrix of order %d over a field of %d elements?", 2*m, 2*m, q), strconv.Itoa(double),
+			fmt.Sprintf(`Pair the first index with a partner, then repeat on the rest. The number of choices starts at %d and decreases by two, giving \(%d!! = %d\).`, 2*m-1, 2*m-1, double), f)
 	default:
-		q := w24N(2, 40)
+		q := w24FieldOrder()
 		w24I(f, "q", q)
-		return w24P(kp, fmt.Sprintf("The Pfaffian of an alternating matrix of order %d over a field of %d elements is squared. What power of the Pfaffian equals the determinant?", 2*m, q), "2", "The square of the Pfaffian is the determinant.", f)
+		return w24P(kp, fmt.Sprintf(`In the polynomial identity \(\det A=\operatorname{Pf}(A)^e\) for an alternating matrix of order %d over a field of %d elements, what is \(e\)?`, 2*m, q), "2",
+			fmt.Sprintf(`Each Pfaffian term pairs the indices and has degree %d. The determinant has degree %d, twice as large. The identity is \(\det A=\operatorname{Pf}(A)^2\).`, m, 2*m), f)
 	}
 }
 
@@ -314,7 +326,8 @@ func w24BilRank(kp int) generator.Problem {
 	case 2:
 		return w24P(kp, fmt.Sprintf("A bilinear form of rank %d acts on a %d-dimensional space. What is its nullity?", r, n), strconv.Itoa(n-r), "Rank plus nullity equals the dimension.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A non-degenerate bilinear form on a %d-dimensional space has rank %d. By how much does a change of basis alter the rank?", n, r), "1", "Rank is invariant; enter 1 for unchanged.", f)
+		return w24P(kp, fmt.Sprintf("A bilinear form on a %d-dimensional space has rank %d. By how much does a change of basis alter the rank?", n, r), "0",
+			fmt.Sprintf(`A change of basis replaces \(B\) by \(P^{T}BP\). Both factors multiplying \(B\) are invertible, so the change in rank is \(%d - %d = 0\).`, r, r), f)
 	}
 }
 
@@ -461,7 +474,13 @@ func w24Riesz(kp int) generator.Problem {
 	case 2:
 		return w24P(kp, fmt.Sprintf("The Riesz map on a %d-dimensional inner product space has what dimension as its domain?", n), strconv.Itoa(n), "The domain is the space itself.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("How many inner products on a %d-dimensional space correspond to the same functional through the Riesz map?", n), "1", "The representing vector is unique.", f)
+		scale, first := w24N(2, 9), w24N(1, 20)
+		c := scale * first
+		w24I(f, "scale", scale)
+		w24I(f, "c", c)
+		return w24P(kp,
+			fmt.Sprintf(`On \(\mathbb{R}^{%d}\) use the inner product \(\langle x,y\rangle=%d x\cdot y\). If \(\langle x,y\rangle=%d x_1\) for all \(x\), what is \(y_1\)?`, n, scale, c), strconv.Itoa(first),
+			fmt.Sprintf(`The inner product is fixed, so the representing vector is unique. Set \(x=e_1\) to get \(%d y_1 = %d\). Thus \(y_1 = %d/%d = %d\).`, scale, c, c, scale, first), f)
 	}
 }
 
@@ -508,7 +527,7 @@ func w24Cyclic(kp int) generator.Problem {
 
 func w24Minimal(kp int) generator.Problem {
 	n := w24N(2, 60)
-	k := w24N(1, 50)
+	k := w24N(1, n)
 	f := map[string]string{}
 	w24I(f, "n", n)
 	w24I(f, "k", k)
@@ -516,9 +535,11 @@ func w24Minimal(kp int) generator.Problem {
 	case 1:
 		return w24P(kp, fmt.Sprintf("A matrix of order %d has a minimal polynomial. What is the largest possible degree?", n), strconv.Itoa(n), "The degree is at most the order.", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A minimal polynomial has %d distinct roots. How many eigenvalues does the matrix have?", k), strconv.Itoa(k), "The roots are the eigenvalues.", f)
+		return w24P(kp, fmt.Sprintf("The minimal polynomial of a complex matrix has %d distinct root%s. How many distinct eigenvalues does the matrix have?", k, plural(k)), strconv.Itoa(k),
+			fmt.Sprintf("The roots of the minimal polynomial are precisely the eigenvalues. Counting each once gives %d distinct eigenvalue%s.", k, plural(k)), f)
 	default:
-		return w24P(kp, fmt.Sprintf("A matrix of order %d has minimal polynomial degree %d. How many factors does the characteristic polynomial share with it?", n, k), "1", "The minimal polynomial divides the characteristic polynomial.", f)
+		return w24P(kp, fmt.Sprintf("A matrix of order %d has minimal polynomial degree %d. What is the degree of the quotient of the characteristic polynomial by the minimal polynomial?", n, k), strconv.Itoa(n-k),
+			fmt.Sprintf("The minimal polynomial divides the characteristic polynomial. Their degrees subtract, so the quotient has degree %d - %d = %d.", n, k, n-k), f)
 	}
 }
 
@@ -854,9 +875,13 @@ func w24Growth(kp int) generator.Problem {
 	w24I(f, "n", n)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("Gaussian elimination without pivoting on an order-%d matrix has a worst-case growth factor of two to what exponent?", n), strconv.Itoa(n-1), "The worst case is two to the n minus one.", f)
+		return w24P(kp,
+			fmt.Sprintf(`For \(A=\begin{pmatrix}1/%d & 1\\1 & 1\end{pmatrix}\), what is the growth factor of Gaussian elimination without pivoting in exact arithmetic?`, n), strconv.Itoa(n-1),
+			fmt.Sprintf(`The initial maximum absolute entry is 1. With multiplier %d the second pivot is \(1 - %d = %d\), so the growth factor is %d. As the first pivot approaches zero in this family, growth is unbounded.`, n, n, 1-n, n-1), f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A growth factor of two to the power %d is reported. What is the exponent?", n-1), strconv.Itoa(n-1), "The exponent is n minus one.", f)
+		return w24P(kp,
+			fmt.Sprintf(`For an order-%d matrix, the classical growth factor bound for Gaussian elimination with partial pivoting is \(2^e\). What is \(e\)?`, n), strconv.Itoa(n-1),
+			fmt.Sprintf(`Partial pivoting keeps each multiplier at most one in absolute value. The largest absolute entry can at most double at each step, so the exponent is the number of elimination steps: \(%d - 1 = %d\).`, n, n-1), f)
 	default:
 		return w24P(kp, fmt.Sprintf("Partial pivoting on an order-%d matrix keeps multipliers bounded by what integer?", n), "1", "Partial pivoting bounds multipliers by one.", f)
 	}
@@ -881,7 +906,8 @@ func w24Pivoting(kp int) generator.Problem {
 
 func w24CondErr(kp int) generator.Problem {
 	k := w24N(2, 60)
-	d := w24N(1, 12)
+	d := w24N(1, 6)
+	kappa := w24Pow(10, d)
 	f := map[string]string{}
 	w24I(f, "k", k)
 	w24I(f, "d", d)
@@ -889,9 +915,15 @@ func w24CondErr(kp int) generator.Problem {
 	case 1:
 		return w24P(kp, fmt.Sprintf("A matrix has condition number %d. By what factor can a relative data perturbation be amplified?", k), strconv.Itoa(k), "The condition number is the amplification factor.", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A condition number has %d decimal digits and the working precision has %d more digits. How many digits can the answer lose?", d, k), strconv.Itoa(d), "The condition number's digits are the loss.", f)
+		precision := k + d
+		return w24P(kp,
+			fmt.Sprintf(`A linear system has condition number %d. The relative error in its right-hand side is at most \(10^{-%d}\). Write the resulting relative solution error bound as \(10^{-p}\). What is \(p\)?`, kappa, precision), strconv.Itoa(k),
+			fmt.Sprintf(`Multiply the relative error bound by \(\kappa = %d = 10^{%d}\). The bound is \(10^{-p}\) with \(p = %d - %d = %d\).`, kappa, d, precision, d, k), f)
 	default:
-		return w24P(kp, fmt.Sprintf("A problem of order %d has condition number %d. How many digits of accuracy can be lost in the worst case?", k, d), strconv.Itoa(d), "The condition number controls the loss.", f)
+		largest := k * kappa
+		return w24P(kp,
+			fmt.Sprintf(`A nonsingular matrix has largest singular value %d and smallest singular value %d. Using \(\log_{10}\kappa_2\), how many decimal digits can be lost in the worst case?`, largest, k), strconv.Itoa(d),
+			fmt.Sprintf(`The amplification factor is \(\kappa_2 = %d/%d = %d\). The estimated loss in decimal digits is \(\log_{10}(%d) = %d\).`, largest, k, kappa, kappa, d), f)
 	}
 }
 
