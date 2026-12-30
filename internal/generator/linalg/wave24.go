@@ -464,11 +464,20 @@ func w24Invariant(kp int) generator.Problem {
 	w24I(f, "k", k)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A linear map on a %d-dimensional space preserves a subspace of dimension %d. What is the dimension of the restriction's domain?", k, n), strconv.Itoa(k), "The restriction acts on the invariant subspace.", f)
+		return w24P(kp,
+			fmt.Sprintf("A linear map on a space of dimension %d preserves a subspace of dimension %d. When the map is restricted to this subspace, what is the dimension of its domain?", n, k),
+			strconv.Itoa(k),
+			fmt.Sprintf("The domain of the restriction is the invariant subspace, so its dimension is %d.", k), f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("An invariant subspace of dimension %d is spanned by how many eigenvectors when it is an eigenspace?", k), "1", "An eigenspace is the span of one eigenvector per distinct eigenvalue; for a single eigenvalue the line count is one.", f)
+		return w24P(kp,
+			fmt.Sprintf("A linear map on a space of dimension %d has an eigenspace of dimension %d. What is the minimum number of eigenvectors needed to span this eigenspace?", n, k),
+			strconv.Itoa(k),
+			fmt.Sprintf("Every nonzero vector in the eigenspace is an eigenvector. A basis has %d vector%s, and no smaller set can span the eigenspace.", k, plural(k)), f)
 	default:
-		return w24P(kp, fmt.Sprintf("A %d-dimensional invariant subspace sits in a %d-dimensional space. What is the dimension of a complementary invariant subspace in the semisimple case?", n, k), strconv.Itoa(n-k), "The complement has the remaining dimension.", f)
+		return w24P(kp,
+			fmt.Sprintf("A semisimple linear map preserves a subspace of dimension %d in a space of dimension %d. What is the dimension of an invariant complement to this subspace?", k, n),
+			strconv.Itoa(n-k),
+			fmt.Sprintf("Semisimplicity guarantees an invariant complement. Dimensions add in a direct sum, so the complement has dimension %d - %d = %d.", n, k, n-k), f)
 	}
 }
 
