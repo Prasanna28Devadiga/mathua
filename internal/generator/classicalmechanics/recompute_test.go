@@ -379,9 +379,12 @@ func independentRecompute(t *testing.T, facts map[string]string) string {
 
 	// 28. mech.cons.inelastic_collisions
 	case "cons_inelast_loss":
-		mu := f("m1") * f("m2") / (f("m1") + f("m2"))
-		dv := f("v1i") - f("v2i")
-		return refRound2(0.5 * mu * dv * dv)
+		// Subtract the final kinetic energy p²/(2M) from the initial energy.
+		m1, m2, u, v := i("m1"), i("m2"), i("v1i"), i("v2i")
+		mass, momentum := m1+m2, m1*u+m2*v
+		num := (m1*u*u+m2*v*v)*mass - momentum*momentum
+		hundredths := (100*num + mass) / (2 * mass)
+		return fmt.Sprintf("%d.%02d", hundredths/100, hundredths%100)
 	case "cons_inelast_rest_v2f":
 		m1, m2, v1i, v2i, e := f("m1"), f("m2"), f("v1i"), f("v2i"), f("e")
 		return refRound2((m1*(1.0+e)*v1i + (m2-e*m1)*v2i) / (m1 + m2))
@@ -605,6 +608,14 @@ var metaKeys = map[string]bool{
 	"coordinates":     true,
 	"model_validity":  true,
 	"limiting_case":   true,
+}
+
+func TestStickingLossRoundsHalfCentUp(t *testing.T) {
+	// 51 * 23² / 40 = 674.475 J exactly.
+	p := stickingLossProblem("mech.cons.inelastic_collisions", 1, 17, 3, 17, -6)
+	if p.Answer != "674.48" || !strings.Contains(p.Explanation, "674.48") {
+		t.Fatalf("expected 674.48 J, got %s: %s", p.Answer, p.Explanation)
+	}
 }
 
 func TestWaveAnswersRecomputeFromFacts(t *testing.T) {
