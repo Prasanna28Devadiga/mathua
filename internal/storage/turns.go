@@ -14,6 +14,14 @@ import (
 
 const turnSelectColumns = `id, student_id, workspace_id, capability, request_digest, request_json, status, attempts, fencing_token, worker, lease_until, cancel_requested, last_error, usage_json, created_at, updated_at, finished_at`
 
+func qualifiedTurnSelectColumns(alias string) string {
+	parts := strings.Split(turnSelectColumns, ",")
+	for i := range parts {
+		parts[i] = alias + "." + strings.TrimSpace(parts[i])
+	}
+	return strings.Join(parts, ", ")
+}
+
 type turnQueryer interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
@@ -160,7 +168,7 @@ func (a *turnAccess) ClaimTurn(ctx context.Context, worker string, now time.Time
 		UPDATE ai_turns AS t
 		SET status = ?, attempts = t.attempts + 1, fencing_token = t.fencing_token + 1, worker = ?, lease_until = ?, updated_at = ?
 		FROM candidate AS c WHERE t.id = c.id
-		RETURNING ` + turnSelectColumns)
+		RETURNING ` + qualifiedTurnSelectColumns("t"))
 		turn, err := scanTurn(a.db.QueryRowContext(ctx, query, turns.StatusQueued, turns.StatusRunning, worker, untilNano, nowNano))
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, turns.ErrNoTurn

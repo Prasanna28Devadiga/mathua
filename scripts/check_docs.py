@@ -61,6 +61,7 @@ DOCS = [
     "docs/math-input.md",
     "docs/mobile-device-checklist.md",
     "docs/system-design.md",
+    "docs/study-tools.md",
     "docs/system-design-slides.md",
     "docs/wasc-uc-ag-research.md",
 ]

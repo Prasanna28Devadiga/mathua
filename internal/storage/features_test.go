@@ -54,6 +54,14 @@ func runMemoryStorageLifecycle(t *testing.T, store featureTestStore) {
 	if _, _, err := ms.PutMemory(ctx, memory.Memory{StudentID: owner.ID, Kind: memory.KindNote, Content: "api_key = sk-1234567890"}, now); !errors.Is(err, memory.ErrInvalid) {
 		t.Fatalf("secret accepted: %v", err)
 	}
+	unkeyed, _, err := ms.PutMemory(ctx, memory.Memory{StudentID: owner.ID, Kind: memory.KindNote, Content: "first draft"}, now)
+	if err != nil {
+		t.Fatalf("unkeyed create: %v", err)
+	}
+	unkeyedUpdated, isNew, err := ms.PutMemory(ctx, memory.Memory{ID: unkeyed.ID, StudentID: owner.ID, Kind: memory.KindNote, Content: "second draft"}, now.Add(time.Second))
+	if err != nil || isNew || unkeyedUpdated.ID != unkeyed.ID || unkeyedUpdated.Content != "second draft" {
+		t.Fatalf("unkeyed update by id = %+v new=%v err=%v", unkeyedUpdated, isNew, err)
+	}
 	// Duplicate content of the same kind is forgotten by consolidation.
 	if _, _, err := ms.PutMemory(ctx, memory.Memory{StudentID: owner.ID, Kind: memory.KindNote, Key: "dup", Content: "See limits chapter"}, now); err != nil {
 		t.Fatal(err)
@@ -68,7 +76,7 @@ func runMemoryStorageLifecycle(t *testing.T, store featureTestStore) {
 	if again, err := ms.ConsolidateMemories(ctx, owner.ID, now); err != nil || len(again) != 0 {
 		t.Fatalf("idempotent consolidate = %v err=%v", again, err)
 	}
-	if list, err := ms.ListMemories(ctx, owner.ID, false); err != nil || len(list) != 2 {
+	if list, err := ms.ListMemories(ctx, owner.ID, false); err != nil || len(list) != 3 {
 		t.Fatalf("active list = %d err=%v", len(list), err)
 	}
 	revs, err := ms.ListMemoryRevisions(ctx, owner.ID, created.ID)
@@ -81,6 +89,13 @@ func runMemoryStorageLifecycle(t *testing.T, store featureTestStore) {
 	forgot, err := ms.ForgetMemory(ctx, owner.ID, created.ID, "learner request", now)
 	if err != nil || forgot == nil || !forgot.Forgotten || forgot.Content != "" || forgot.Version != 3 {
 		t.Fatalf("forget = %+v err=%v", forgot, err)
+	}
+	recreated, isNew, err := ms.PutMemory(ctx, memory.Memory{StudentID: owner.ID, Kind: memory.KindGoal, Key: "target", Content: "Start a new goal", Sensitivity: memory.SensitivityNormal}, now.Add(time.Second))
+	if err != nil || !isNew || recreated.ID == "" {
+		t.Fatalf("recreate forgotten key = %+v new=%v err=%v", recreated, isNew, err)
+	}
+	if ok, err := ms.DeleteMemory(ctx, owner.ID, recreated.ID); err != nil || !ok {
+		t.Fatalf("delete recreated = %v err=%v", ok, err)
 	}
 	if ok, err := ms.DeleteMemory(ctx, owner.ID, created.ID); err != nil || !ok {
 		t.Fatalf("delete = %v err=%v", ok, err)

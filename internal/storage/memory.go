@@ -110,7 +110,21 @@ func (a memoryAccess) PutMemory(ctx context.Context, m memory.Memory, at time.Ti
 	defer tx.Rollback()
 
 	var existing *memory.Memory
-	if key != "" {
+	if id := strings.TrimSpace(m.ID); id != "" {
+		query := `SELECT id, student_id, kind, key, content, sensitivity, source, version, forgotten, created_at, updated_at
+			FROM learner_memories WHERE id = ? AND student_id = ? AND forgotten = 0`
+		if a.postgres {
+			query += " FOR UPDATE"
+		}
+		row := tx.QueryRowContext(ctx, a.rebind(query), id, m.StudentID)
+		existing, err = scanMemory(row)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, false, fmt.Errorf("memory: lookup: %w", err)
+		}
+		if errors.Is(err, sql.ErrNoRows) {
+			existing = nil
+		}
+	} else if key != "" {
 		query := `SELECT id, student_id, kind, key, content, sensitivity, source, version, forgotten, created_at, updated_at
 			FROM learner_memories WHERE student_id = ? AND kind = ? AND key = ? AND forgotten = 0`
 		if a.postgres {
@@ -320,6 +334,11 @@ func (a memoryAccess) ForgetMemory(ctx context.Context, studentID, id, reason st
 	`), version, at.UnixNano(), id, studentID); err != nil {
 		return nil, fmt.Errorf("memory: forget: %w", err)
 	}
+	if _, err := tx.ExecContext(ctx, a.rebind(`
+		UPDATE learner_memory_revisions SET content = '' WHERE student_id = ? AND memory_id = ?
+	`), studentID, id); err != nil {
+		return nil, fmt.Errorf("memory: scrub revisions: %w", err)
+	}
 	if err := insertMemoryRevision(ctx, tx, a.rebind, memory.Revision{
 		ID:        memory.NewID(),
 		StudentID: studentID,
@@ -436,6 +455,11 @@ func (a memoryAccess) ConsolidateMemories(ctx context.Context, studentID string,
 			WHERE id = ? AND student_id = ?
 		`), version, at.UnixNano(), id, studentID); err != nil {
 			return nil, fmt.Errorf("memory: consolidate update: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, a.rebind(`
+			UPDATE learner_memory_revisions SET content = '' WHERE student_id = ? AND memory_id = ?
+		`), studentID, id); err != nil {
+			return nil, fmt.Errorf("memory: scrub revisions: %w", err)
 		}
 		if err := insertMemoryRevision(ctx, tx, a.rebind, memory.Revision{
 			ID:        memory.NewID(),

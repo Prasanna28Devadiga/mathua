@@ -68,16 +68,21 @@ var unsafePatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)<\s*base\b`),
 	regexp.MustCompile(`(?i)<\s*meta\b[^>]*http-equiv\s*=\s*["']?refresh`),
 	regexp.MustCompile(`(?i)<\s*form\b`),
-	regexp.MustCompile(`(?i)\b(fetch|XMLHttpRequest|WebSocket|EventSource)\s*\(`),
-	regexp.MustCompile(`(?i)\b(navigator\s*\.\s*sendBeacon|importScripts)\s*\(`),
+	regexp.MustCompile(`(?i)\b(fetch|XMLHttpRequest|WebSocket|EventSource|RTCPeerConnection|WebTransport)\s*\(`),
+	regexp.MustCompile(`(?i)\b(navigator\s*\.\s*sendBeacon|importScripts|postMessage|eval|Function)\s*\(`),
+	regexp.MustCompile(`(?i)\bnew\s+(Function|Worker|SharedWorker)\b`),
 	regexp.MustCompile(`(?i)\b(document\s*\.\s*cookie|document\s*\.\s*domain)\b`),
-	regexp.MustCompile(`(?i)\b(window|self|top|parent)\s*\.\s*(top|parent|opener|open)\b`),
+	regexp.MustCompile(`(?i)\b(window|self|top|parent|globalThis)\s*\[`),
+	regexp.MustCompile(`(?i)\b(window|self|top|parent)\s*\.\s*(top|parent|opener|open|postMessage)\b`),
 	regexp.MustCompile(`(?i)\.\s*(top|parent)\s*\.`),
 	regexp.MustCompile(`(?i)\b(localStorage|sessionStorage|indexedDB)\b`),
 	regexp.MustCompile(`(?i)\b(target\s*=\s*["']?_(top|parent))`),
-	regexp.MustCompile(`(?i)https?://`),
+	regexp.MustCompile(`(?i)(?:src|href|action|poster|data)\s*=\s*["']?\s*(?:https?:)?//`),
+	regexp.MustCompile(`(?i)url\s*\(\s*["']?\s*(?:https?:)?//`),
 	regexp.MustCompile(`(?i)\bjavascript:`),
 	regexp.MustCompile(`(?i)\bdata:text/html`),
+	regexp.MustCompile(`(?i)\bdata:image/svg\+xml`),
+	regexp.MustCompile(`(?i)\bdata:(?:application|text)/`),
 }
 
 // ValidateHTML rejects active content that could reach the network, read
@@ -125,8 +130,12 @@ func Validate(title, description, markup string) (string, string, error) {
 
 const innerCSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 
-// OuterCSP is sent as a header on the viewer response.
-const OuterCSP = "default-src 'none'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'"
+// OuterCSP is sent as a header on the viewer response. A srcdoc iframe
+// inherits its parent policy, so the outer policy must allow the sandboxed
+// frame's own inline script, data images and data fonts while keeping
+// network, frames and form submission blocked. The iframe still has an
+// opaque origin because sandbox omits allow-same-origin.
+const OuterCSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 
 // RenderDocument returns the outer viewer document. The learner HTML is only
 // embedded through srcdoc inside a sandboxed iframe with allow-scripts and

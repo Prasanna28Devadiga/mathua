@@ -1265,7 +1265,7 @@ CREATE TABLE IF NOT EXISTS learner_memories (
 CREATE INDEX IF NOT EXISTS idx_learner_memories_owner
     ON learner_memories(student_id, updated_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_learner_memories_key
-    ON learner_memories(student_id, kind, key) WHERE key <> '';
+    ON learner_memories(student_id, kind, key) WHERE key <> '' AND forgotten = 0;
 CREATE TABLE IF NOT EXISTS learner_memory_revisions (
     id         TEXT PRIMARY KEY,
     student_id TEXT NOT NULL,
@@ -1939,7 +1939,7 @@ func (s *PostgresStore) ReadDBStats() (sql.DBStats, bool) {
 const (
 	pgSchemaBaselineVersion = 0
 	pgMigrationLockKey      = "mathua:postgres:migrations"
-	pgDataMigrationCount    = 22
+	pgDataMigrationCount    = 23
 )
 
 func (s *PostgresStore) Migrate() error {
@@ -2808,7 +2808,7 @@ func pgAuthMigrateData(db *sql.DB) error {
 			`CREATE INDEX IF NOT EXISTS idx_learner_memories_owner
     ON learner_memories(student_id, updated_at DESC)`,
 			`CREATE UNIQUE INDEX IF NOT EXISTS idx_learner_memories_key
-    ON learner_memories(student_id, kind, key) WHERE key <> ''`,
+    ON learner_memories(student_id, kind, key) WHERE key <> '' AND forgotten = 0`,
 			`CREATE TABLE IF NOT EXISTS learner_memory_revisions (
     id         TEXT PRIMARY KEY,
     student_id TEXT NOT NULL,
@@ -2842,6 +2842,28 @@ func pgAuthMigrateData(db *sql.DB) error {
 			`CREATE INDEX IF NOT EXISTS idx_learning_pages_owner ON learning_pages(student_id, created_at DESC)`,
 			`CREATE UNIQUE INDEX IF NOT EXISTS idx_learning_pages_idem
     ON learning_pages(student_id, idempotency_key) WHERE idempotency_key <> ''`,
+		},
+		23: {
+			`ALTER TABLE data_exports ALTER COLUMN payload TYPE BYTEA USING payload::bytea`,
+			`ALTER TABLE data_exports ALTER COLUMN created_at TYPE BIGINT`,
+			`ALTER TABLE data_exports ALTER COLUMN updated_at TYPE BIGINT`,
+			`ALTER TABLE data_exports ALTER COLUMN expires_at TYPE BIGINT`,
+			`ALTER TABLE data_exports ALTER COLUMN completed_at TYPE BIGINT`,
+			`ALTER TABLE import_previews ALTER COLUMN created_at TYPE BIGINT`,
+			`ALTER TABLE import_previews ALTER COLUMN updated_at TYPE BIGINT`,
+			`ALTER TABLE import_previews ALTER COLUMN expires_at TYPE BIGINT`,
+			`ALTER TABLE import_commits ALTER COLUMN created_at TYPE BIGINT`,
+			`ALTER TABLE playbooks ALTER COLUMN created_at TYPE BIGINT`,
+			`ALTER TABLE playbooks ALTER COLUMN updated_at TYPE BIGINT`,
+			`ALTER TABLE learner_memory_preferences ALTER COLUMN updated_at TYPE BIGINT`,
+			`ALTER TABLE learner_memories ALTER COLUMN created_at TYPE BIGINT`,
+			`ALTER TABLE learner_memories ALTER COLUMN updated_at TYPE BIGINT`,
+			`ALTER TABLE learner_memory_revisions ALTER COLUMN created_at TYPE BIGINT`,
+			`ALTER TABLE learning_pages ALTER COLUMN created_at TYPE BIGINT`,
+			`ALTER TABLE learning_pages ALTER COLUMN updated_at TYPE BIGINT`,
+			`DROP INDEX IF EXISTS idx_learner_memories_key`,
+			`CREATE UNIQUE INDEX IF NOT EXISTS idx_learner_memories_key
+    ON learner_memories(student_id, kind, key) WHERE key <> '' AND forgotten = 0`,
 		},
 	}
 	if len(dataMigrations) != pgDataMigrationCount {
@@ -4129,6 +4151,20 @@ func (s *PostgresStore) ResetProgress(studentID string) error {
 		args []interface{}
 	}{
 		{"DELETE FROM attempts WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM ai_turn_events WHERE turn_id IN (SELECT id FROM ai_turns WHERE student_id = $1)", []interface{}{studentID}},
+		{"DELETE FROM ai_turn_submissions WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM ai_turns WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM ai_tool_calls WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM ai_history_snapshots WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM ai_model_turns WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM import_commits WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM import_previews WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM playbooks WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM data_exports WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM learner_memory_revisions WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM learner_memories WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM learner_memory_preferences WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM learning_pages WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM answer_submissions WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM study_answer_effects WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM active_sessions WHERE student_id = $1", []interface{}{studentID}},

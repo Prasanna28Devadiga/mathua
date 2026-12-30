@@ -267,22 +267,27 @@ func (s *Server) handleMemoryItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var req struct {
-			Content     string `json:"content"`
-			Sensitivity string `json:"sensitivity"`
+			Content     *string `json:"content"`
+			Sensitivity *string `json:"sensitivity"`
 		}
 		if err := decodeMemoryJSON(w, r, &req, 8<<10); err != nil {
 			memoryStoreError(w, err, "decode")
 			return
 		}
-		sensitivity := req.Sensitivity
-		if sensitivity == "" {
-			sensitivity = current.Sensitivity
+		content := current.Content
+		if req.Content != nil {
+			content = *req.Content
+		}
+		sensitivity := current.Sensitivity
+		if req.Sensitivity != nil && strings.TrimSpace(*req.Sensitivity) != "" {
+			sensitivity = *req.Sensitivity
 		}
 		updated, _, err := store.PutMemory(ctx, memory.Memory{
+			ID:          current.ID,
 			StudentID:   studentID,
 			Kind:        current.Kind,
 			Key:         current.Key,
-			Content:     req.Content,
+			Content:     content,
 			Sensitivity: sensitivity,
 			Source:      memory.SourceLearner,
 		}, time.Now().UTC())

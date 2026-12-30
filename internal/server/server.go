@@ -762,6 +762,20 @@ func (s *Server) sweepExpiredSessions(now time.Time) {
 	if err := s.repo.SweepServerSessions(); err != nil {
 		log.Printf("warning: sweep server sessions: %v", err)
 	}
+	if store := s.exportStore(); store != nil {
+		if n, err := store.ExpireExports(context.Background(), now); err != nil {
+			log.Printf("warning: expire exports: %v", err)
+		} else if n > 0 {
+			log.Printf("expired %d export payload(s)", n)
+		}
+	}
+	if store := s.importsStore(); store != nil {
+		if n, err := store.DeleteExpiredImportPreviews(now); err != nil {
+			log.Printf("warning: prune import previews: %v", err)
+		} else if n > 0 {
+			log.Printf("pruned %d expired import preview(s)", n)
+		}
+	}
 }
 
 // dropStudentLiveSessions evicts every in-memory diagnostic and quiz session
@@ -1141,8 +1155,8 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/ai/connections/", s.logRequest(cors(s.authMiddleware(s.aiLimiter.middleware(s.slowConcurrency.middleware(s.ipHeader, s.requireCapability(entitlements.CapabilityIntegrations, s.handleAIConnectionItem)))))))
 	mux.HandleFunc("/api/ai/routing", s.logRequest(cors(s.authMiddleware(s.aiLimiter.middleware(s.requireCapability(entitlements.CapabilityIntegrations, s.handleAIRouting))))))
 	mux.HandleFunc("/api/ai/usage", s.logRequest(cors(s.authMiddleware(s.aiLimiter.middleware(s.requireCapability(entitlements.CapabilityIntegrations, s.handleAIUsage))))))
-	mux.HandleFunc("/api/ai/turns", s.logRequest(cors(s.authMiddleware(s.aiLimiter.middleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleAITurns)))))))
-	mux.HandleFunc("/api/ai/turns/", s.logRequest(cors(s.authMiddleware(s.aiLimiter.middleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleAITurnItem)))))))
+	mux.HandleFunc("/api/ai/turns", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.handleAITurns)))))
+	mux.HandleFunc("/api/ai/turns/", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.handleAITurnItem)))))
 	mux.HandleFunc("/api/tokens", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.handlePersonalTokens)))))
 	mux.HandleFunc("/api/tokens/", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.handlePersonalTokenByID)))))
 	mux.HandleFunc("/api/mcp", s.logRequest(mcpPublicCORS(s.handleMCP)))
@@ -1336,8 +1350,8 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/pages", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handlePages))))))
 	mux.HandleFunc("/api/pages/", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handlePageItem))))))
 	mux.HandleFunc("/api/me/export", s.logRequest(cors(s.authMiddleware(s.handleMeExport))))
-	mux.HandleFunc("/api/exports", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.requireCapability(entitlements.CapabilityExport, s.handleExports)))))))
-	mux.HandleFunc("/api/exports/", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.requireCapability(entitlements.CapabilityExport, s.handleExportItem)))))))
+	mux.HandleFunc("/api/exports", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleExports))))))
+	mux.HandleFunc("/api/exports/", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleExportItem))))))
 	mux.HandleFunc("/api/efficacy", s.logRequest(cors(s.authMiddleware(s.handleEfficacy))))
 	mux.HandleFunc("/api/efficacy/all", s.logRequest(cors(s.shareLimiter.middleware(s.handleEfficacyAll))))
 	mux.HandleFunc("/api/efficacy/trend", s.logRequest(cors(s.shareLimiter.middleware(s.handleEfficacyTrend))))

@@ -1506,7 +1506,7 @@ CREATE TABLE IF NOT EXISTS learner_memories (
 CREATE INDEX IF NOT EXISTS idx_learner_memories_owner
     ON learner_memories(student_id, updated_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_learner_memories_key
-    ON learner_memories(student_id, kind, key) WHERE key <> '';
+    ON learner_memories(student_id, kind, key) WHERE key <> '' AND forgotten = 0;
 CREATE TABLE IF NOT EXISTS learner_memory_revisions (
     id         TEXT PRIMARY KEY,
     student_id TEXT NOT NULL,

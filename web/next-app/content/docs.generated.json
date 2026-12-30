@@ -292,6 +292,49 @@
       }
     ]
   },
+  "study-tools": {
+    "title": "Study tools and optional AI features",
+    "description": "Optional study tools: durable AI turns, playbooks, persistent memory, sandboxed pages and exports.",
+    "source": "docs/study-tools.md",
+    "body": "Mathua's free learning loop stays complete: curriculum, lessons, diagnostic,\npractice, mastery, XP, streaks, review scheduling and history need no plan or\nAI provider. This guide covers the optional study tools built around that loop.\n\nThese tools are available through the Mathua API and TypeScript client. Dedicated\nlearner screens are still being added, so the endpoints below are the source of\ntruth for current behavior.\n\n## Durable AI turns\n\nLong-running AI work uses durable turns instead of holding one request open.\n\n- `POST /api/ai/turns` creates a turn for a capability such as\n  `document_assistant`. An idempotency key makes retries return the same turn.\n- `GET /api/ai/turns` lists your turns and `GET /api/ai/turns/{id}` returns\n  status.\n- `GET /api/ai/turns/{id}/events?after=` replays public events from a cursor.\n  Event kinds include `turn_started`, `thinking`, `content`, `tool_call`,\n  `tool_result`, `sources`, `result`, `error`, `user_reply` and `turn_finished`.\n- `POST /api/ai/turns/{id}/cancel` requests cancellation.\n- `GET /api/ai/turns/{id}/history` returns the allowlisted public projection of\n  private model history.\n\nTurns are owner-scoped and fail closed behind authentication, plan checks and\nthe runtime pause switch. A duplicate submission does not call a model twice.\nCancellation, lease loss and worker interruption are recorded explicitly. The\nfinal answer event is separate from the terminal `turn_finished` event.\n\nPrivate model requests, responses, provider replay fields and tool arguments stay\nin private history tables. Public events never include hidden reasoning,\ncredentials, sensitive arguments or private provider fields.\n\n## Agent-Skills playbooks\n\nPlaybooks are read-only reference text imported from a `SKILL.md` file or a\nsmall ZIP archive through `/api/playbooks`.\n\n- Accepted files must contain `SKILL.md` with a name and description.\n- The importer strips always-on and auto-activation flags into provenance instead\n  of activating the playbook automatically.\n- Archives with path traversal, symlinks, executable entries, unsupported file\n  types, oversized contents or excessive compression ratios are rejected.\n- References are limited to Markdown and text files, with bounded archive size,\n  file count and decompressed size.\n- Imported playbooks record their source filename, checksum, frontmatter and\n  provenance.\n- Playbooks never execute code, never grant permissions and never become system\n  policy.\n- Deleting an account removes stored playbooks and imports are owner-scoped.\n\n## Persistent AI memory\n\nPersistent AI memory is off until you enable it with\n`PUT /api/memory/preferences`.\n\n- `GET /api/memory` returns the opt-in state and active memories.\n- `POST /api/memory` stores a preference, goal, background note or note.\n- `PATCH /api/memory/{id}` updates content or sensitivity while keeping the\n  entry identity.\n- `DELETE /api/memory/{id}` forgets the entry, clears its content and hides it.\n  Add `?purge=1` to hard-delete the row and its revisions.\n- `POST /api/memory/consolidate` deterministically merges duplicate content.\n- `GET /api/memory/context` returns context only when memory is enabled and your\n  configured provider or BYOK chain permits identified data.\n\nMemory rejects secret-like content and answer-key material. Each change writes a\nrevision, and forgetting scrubs stored revision content. Memory is never read or\nwritten by mastery, grading or review. Account deletion removes preferences,\nentries and revisions.\n\n## Interactive HTML learning pages\n\nInteractive pages store learner-authored HTML through `/api/pages` and render it\nthrough `/api/pages/{id}/view`.\n\n- HTML is validated before storage. External URLs, external scripts, forms,\n  cookies, network APIs, storage APIs and parent or top-window access are\n  rejected. Inline SVG is allowed.\n- Pages render in an iframe with `sandbox=\"allow-scripts\"` and never\n  `allow-same-origin`. Inner and outer content security policies block\n  connections, frames, forms and base URL changes.\n- Pages are owner-scoped and versioned. Updates and deletes require your\n  account, and account deletion removes stored pages.\n- The HTML size limit is 512 KiB per page.\n\nFetch the rendered document through the authenticated API client instead of\nplacing the protected view URL directly in an iframe `src` attribute.\n\n## Study exports and privacy export\n\nMathua separates raw privacy access from formatted study reports.\n\n- `GET /api/me/export` is always free. It returns your raw profile, courses,\n  progress and attempts without credentials, tokens or private model history.\n- `/api/exports` is a Mathua Plus capability under the existing `export`\n  entitlement and the daily export limit. Request a formatted `study_report`\n  JSON or `transcript_csv` CSV export. Creation runs as a durable job.\n- `GET /api/exports/{id}` shows status and `GET /api/exports/{id}/download`\n  returns an owner-only authenticated attachment. Exports expire after 24\n  hours, and expiry clears the stored payload.\n- `DELETE /api/exports/{id}` removes an export, including after a plan\n  downgrade.\n\nFormatted exports omit credentials, access tokens, private model history and\nanswer keys.\n\n## What is free and what is Plus\n\n- Free: core learning, durable turn APIs, playbooks, persistent AI memory,\n  interactive learning pages and the raw privacy export.\n- Mathua Plus: Course Mapper, Reasoning Lab, Readiness and Retention, cited\n  Document Q&A, integrations, formatted study reports and CSV exports when the\n  export capability is granted.\n- Not offered: DeepTutor-style daily wrong-question queues, overdue counters,\n  reminder notifications or permanent wrong-question debt. Mathua keeps review\n  as FSRS-6 concept review, a two-miss remedial queue and a passive `/history`\n  mistake log.\n\n## Privacy and retention\n\nEvery new feature is owner-scoped and returns 404 across accounts. Account\ndeletion removes all new tables through foreign-key cascades and explicit\ndeletion steps. The server janitor sweeps expired export payloads and expired\nimport previews. Private model history is never included in public turn events,\nexports or privacy downloads. See `docs/mathua-plus-privacy-retention.md` for\nthe complete data table and retention proposal.\n",
+    "headings": [
+      {
+        "id": "durable-ai-turns",
+        "text": "Durable AI turns",
+        "level": 2
+      },
+      {
+        "id": "agent-skills-playbooks",
+        "text": "Agent-Skills playbooks",
+        "level": 2
+      },
+      {
+        "id": "persistent-ai-memory",
+        "text": "Persistent AI memory",
+        "level": 2
+      },
+      {
+        "id": "interactive-html-learning-pages",
+        "text": "Interactive HTML learning pages",
+        "level": 2
+      },
+      {
+        "id": "study-exports-and-privacy-export",
+        "text": "Study exports and privacy export",
+        "level": 2
+      },
+      {
+        "id": "what-is-free-and-what-is-plus",
+        "text": "What is free and what is Plus",
+        "level": 2
+      },
+      {
+        "id": "privacy-and-retention",
+        "text": "Privacy and retention",
+        "level": 2
+      }
+    ]
+  },
   "reasoning-lab": {
     "title": "Reasoning Lab",
     "description": "Original assumption, counterexample, proof-order and Lean 4 formal-proof drills across every corpus domain.",

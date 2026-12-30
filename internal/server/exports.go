@@ -14,6 +14,7 @@ import (
 
 	"github.com/chuma-beep/mathua/internal/audit"
 	"github.com/chuma-beep/mathua/internal/engine"
+	"github.com/chuma-beep/mathua/internal/entitlements"
 	"github.com/chuma-beep/mathua/internal/exports"
 	"github.com/chuma-beep/mathua/internal/jobs"
 	"github.com/chuma-beep/mathua/internal/metering"
@@ -222,7 +223,11 @@ func (s *Server) handleExportJob(ctx context.Context, job jobs.Job) error {
 	}
 	now := time.Now().UTC()
 	if _, err := store.MarkExportReady(ctx, job.StudentID, export.ID, data, filename, contentType, now.Add(exports.DefaultTTL), now); err != nil {
+		_, _ = store.MarkExportFailed(ctx, job.StudentID, export.ID, "export could not be stored: "+err.Error(), now)
 		s.recordExportAudit(ctx, job.StudentID, export.ID, "failed", map[string]string{"reason": "store_failed"})
+		if errors.Is(err, exports.ErrInvalid) {
+			return nil
+		}
 		return err
 	}
 	s.recordExportAudit(ctx, job.StudentID, export.ID, "ok", map[string]string{"kind": export.Kind, "bytes": fmt.Sprintf("%d", len(data))})
@@ -286,6 +291,10 @@ func (s *Server) handleExports(w http.ResponseWriter, r *http.Request) {
 	studentID, _ := r.Context().Value(authStudentKey{}).(string)
 	if studentID == "" {
 		writeError(w, "authentication required", http.StatusUnauthorized)
+		return
+	}
+	if !s.entitlementForStudent(studentID).Allows(entitlements.CapabilityExport) {
+		writeError(w, "capability not available on this plan", http.StatusForbidden)
 		return
 	}
 	switch r.Method {
@@ -358,9 +367,6 @@ func (s *Server) createExport(w http.ResponseWriter, r *http.Request, studentID 
 			return
 		}
 	}
-	if !s.reserveQuota(w, r, metering.MetricExports) {
-		return
-	}
 	if key == "" {
 		key = exports.NewID()
 	}
@@ -377,6 +383,10 @@ func (s *Server) createExport(w http.ResponseWriter, r *http.Request, studentID 
 	}
 	if !created {
 		writeJSON(w, map[string]any{"export": exports.Public(export), "created": false})
+		return
+	}
+	if !s.reserveQuota(w, r, metering.MetricExports) {
+		_, _ = store.DeleteExport(r.Context(), studentID, export.ID)
 		return
 	}
 	payload, _ := json.Marshal(map[string]string{"export_id": export.ID})
@@ -415,6 +425,10 @@ func (s *Server) handleExportItem(w http.ResponseWriter, r *http.Request) {
 		writeError(w, "authentication required", http.StatusUnauthorized)
 		return
 	}
+	if r.Method != http.MethodDelete && !s.entitlementForStudent(studentID).Allows(entitlements.CapabilityExport) {
+		writeError(w, "capability not available on this plan", http.StatusForbidden)
+		return
+	}
 	rest := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/exports/"), "/")
 	parts := strings.Split(rest, "/")
 	if len(parts) == 2 && parts[1] == "download" {
@@ -432,6 +446,7 @@ func (s *Server) handleExportItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if export.Status == exports.StatusExpired || (export.Status == exports.StatusReady && exports.Expired(export, time.Now().UTC())) {
+			_, _ = store.ExpireExports(r.Context(), time.Now().UTC())
 			writeError(w, "export has expired", http.StatusGone)
 			return
 		}

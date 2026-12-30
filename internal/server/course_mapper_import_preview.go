@@ -307,6 +307,7 @@ func coursePreviewJSON(p *imports.Preview, now time.Time) (map[string]any, error
 		if err := json.Unmarshal([]byte(p.PayloadJSON), &payload); err == nil && payload.Document.ID != "" && payload.Map.ID != "" {
 			doc, mapRec, topicRecs := importCourseToRecords(payload.Document, payload.Map, payload.Topics)
 			cm := mapFromRecords(&mapRec, topicRecs)
+			applyExtraction(&cm, &doc)
 			view["document"] = documentJSON(doc)
 			view["map"] = mapJSON(&cm)
 		}
@@ -595,6 +596,7 @@ func (s *Server) writeCourseCommitResponse(w http.ResponseWriter, commit *import
 	}
 	doc, mapRec, topicRecs := importCourseToRecords(result.Document, result.Map, result.Topics)
 	cm := mapFromRecords(&mapRec, topicRecs)
+	applyExtraction(&cm, &doc)
 	code := http.StatusOK
 	if created {
 		code = http.StatusCreated

@@ -54,6 +54,10 @@ func (s *Server) handleSocraticTurn(w http.ResponseWriter, r *http.Request) {
 		writeError(w, "create an account to use Socratic reasoning", http.StatusForbidden)
 		return
 	}
+	if s.aiTurnsPaused() {
+		writeError(w, "integrations are paused", http.StatusServiceUnavailable)
+		return
+	}
 
 	var req socraticTurnRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxSocraticBody)).Decode(&req); err != nil {

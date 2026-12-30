@@ -219,11 +219,13 @@ func (s *Server) mcpToolDefinitions() []map[string]any {
 }
 
 func (s *Server) executeMCPTool(ctx context.Context, studentID, name string, rawArgs json.RawMessage, now time.Time) (map[string]any, *mcpError) {
+	entitlement := s.entitlementForStudent(studentID)
 	decision := mount.Check(mount.Context{
 		Authenticated: studentID != "",
 		StudentID:     studentID,
-		Entitlement:   s.entitlementForStudent(studentID),
-		MCPGranted:    true,
+		Entitlement:   entitlement,
+		Paused:        s.aiTurnsPaused(),
+		MCPGranted:    entitlement.Allows(entitlements.CapabilityIntegrations),
 	}, mount.Requirement{
 		Capability:  entitlements.CapabilityIntegrations,
 		RequiresMCP: true,
@@ -231,6 +233,9 @@ func (s *Server) executeMCPTool(ctx context.Context, studentID, name string, raw
 	if !decision.Allowed {
 		if decision.Reason == mount.ReasonCapabilityDenied || decision.Reason == mount.ReasonMCPNotGranted {
 			return mcpToolError("Mathua Plus is required to call Mathua MCP tools. Upgrade in Settings, then retry."), nil
+		}
+		if decision.Reason == mount.ReasonPaused {
+			return mcpToolError("integrations are paused"), nil
 		}
 		return nil, &mcpError{Code: -32602, Message: "invalid tool call"}
 	}
@@ -244,6 +249,20 @@ func (s *Server) executeMCPTool(ctx context.Context, studentID, name string, raw
 	registry, err := s.mcpRegistry()
 	if err != nil || registry == nil {
 		return nil, &mcpError{Code: -32603, Message: "tool registry unavailable"}
+	}
+	if name == "get_course_map_gaps" && mcpStringArg(args, "map_id") == "" {
+		return s.mcpGetCourseMapGaps(studentID, "", now), nil
+	}
+	switch name {
+	case "get_due_reviews", "get_weak_concepts", "get_learning_history":
+		if value, ok := args["limit"].(float64); ok {
+			switch {
+			case value <= 0:
+				args["limit"] = float64(20)
+			case value > 50:
+				args["limit"] = float64(50)
+			}
+		}
 	}
 	runCtx := context.WithValue(ctx, mcpNowKey{}, now)
 	result, err := registry.Run(runCtx, name, aitools.Call{StudentID: studentID, Args: args})
