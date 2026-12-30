@@ -278,7 +278,10 @@ func independentRecompute(t *testing.T, facts map[string]string) string {
 	case "newt_drag_quad_vt":
 		return refRound2(math.Sqrt(f("m") * f("g") / f("c")))
 	case "newt_drag_inst_a":
-		return refRound2(f("g") - (f("c")/f("m"))*f("v")*f("v"))
+		// Compute net force in hundredths before dividing by mass.
+		m, v := i("m"), i("v")
+		force := 100*i("g")*m - int(math.Round(100*f("c")))*v*v
+		return fmt.Sprintf("%.2f", math.Round(float64(force)/float64(m))/100)
 
 	// 17. mech.newt.constrained_pulleys
 	case "newt_atwood_tension":
@@ -608,6 +611,18 @@ var metaKeys = map[string]bool{
 	"coordinates":     true,
 	"model_validity":  true,
 	"limiting_case":   true,
+}
+
+func TestDragAccelerationRounding(t *testing.T) {
+	for _, tc := range []struct {
+		m, ci, v int
+		want     string
+	}{{4, 18, 17, "-3.01"}, {4, 2, 3, "9.96"}, {20, 1, 3, "10.00"}} {
+		p := dragAccelerationProblem("mech.newt.fluid_drag", 3, tc.m, tc.ci, tc.v)
+		if p.Answer != tc.want || independentRecompute(t, p.Facts) != tc.want {
+			t.Errorf("%s: answer %s, reference %s, want %s", p.Question, p.Answer, independentRecompute(t, p.Facts), tc.want)
+		}
+	}
 }
 
 func TestStickingLossRoundsHalfCentUp(t *testing.T) {
