@@ -35,11 +35,16 @@ func TestUniformContinuityFollowsTheKPs(t *testing.T) {
 	quadratic := regexp.MustCompile(`f\(x\) = (\d+) x² uniformly continuous`)
 	for i := 0; i < 100; i++ {
 		p := g.Generate(generator.GeneratorContext{KPOrdinal: 2})
-		if quadratic.FindStringSubmatch(p.Question) == nil {
+		m := quadratic.FindStringSubmatch(p.Question)
+		if m == nil {
 			t.Fatalf("kp2 question not in the expected form: %q", p.Question)
 		}
 		if p.Answer != "no" {
 			t.Fatalf("a quadratic is not uniformly continuous on R, got %q", p.Answer)
+		}
+		// y_n = n + 1/n is larger than x_n = n. Only this order gives a positive difference.
+		if !strings.Contains(p.Explanation, "f(y_n) - f(x_n) = "+m[1]+"(2 + 1/n²)") {
+			t.Fatalf("wrong signed quadratic difference: %s", p.Explanation)
 		}
 		if !strings.Contains(p.Explanation, "√x") {
 			t.Fatalf("kp2 should also state the correct square-root reason: %q", p.Explanation)

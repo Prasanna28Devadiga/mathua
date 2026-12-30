@@ -52,7 +52,7 @@ d(x_m,x_n)\le d(x_m,L)+d(L,x_n) < \frac{\varepsilon}{2}+\frac{\varepsilon}{2}=\v
 So \((x_n)\) is Cauchy.
 :::
 
-The converse is not true in an arbitrary metric space. In \(X=(0,1)\) with the usual distance, the sequence \(x_n=1/n\) is Cauchy by the first example, but it has no limit in \(X\), because its only limit in \(\mathbb{R}\) is 0, which is not a point of \(X\). The sequence does not fail to converge because it misbehaves; the space is missing the point it approaches.
+The converse is not true in an arbitrary metric space. In \(X=(0,1)\) with the usual distance, the sequence \(x_n=1/n\) for \(n\ge 2\) is Cauchy by the first example, but it has no limit in \(X\), because its only limit in \(\mathbb{R}\) is 0, which is not a point of \(X\). The sequence does not fail to converge because it misbehaves; the space is missing the point it approaches.
 
 ## Completeness and the converse
 
@@ -69,7 +69,7 @@ Take \(\varepsilon=1\) and let \(N\) be the corresponding index. For \(n\ge N\),
 d(x_n,x_N)<1,
 \]
 
-so the tail lies in the ball \(B(x_N,1)\). The finite set \(\{x_1,\dots,x_{N-1}\}\) has a largest distance \(M\) from \(x_N\), so every term lies in \(B(x_N,\max(1,M))\).
+so the tail lies in the ball \(B(x_N,1)\). Let \(M=\max_{1\le j\le N} d(x_j,x_N)\). This maximum exists even when \(N=1\). Every term lies in \(B(x_N,1+M)\).
 :::
 
 ::: theorem

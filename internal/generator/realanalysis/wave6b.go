@@ -204,9 +204,8 @@ func w6bCantorEndpoint(kp int) generator.Problem {
 	return w6bR(kp, q, strconv.Itoa(a), ex, f)
 }
 
-// w6bCantorFlat asks for the value C takes on one of the open middle thirds
-// removed from [0,1]. C is constant there, and the constant is the binary
-// number spelled by the ternary prefix the interval follows.
+// The gap's right endpoint has one more ternary digit, 2, after the
+// common prefix. Its image appends a binary 1, not a 0.
 func w6bCantorFlat(kp int) generator.Problem {
 	f := map[string]string{}
 	j := w6bRR(1, 4)
@@ -221,7 +220,8 @@ func w6bCantorFlat(kp int) generator.Problem {
 		a = a*2 + d/2
 	}
 	den := w6bPow(3, j+1)
-	den2 := w6bPow(2, j)
+	den2 := w6bPow(2, j+1)
+	a = 2*a + 1
 	left, right := 3*m+1, 3*m+2
 	w6bI(f, "j", j)
 	w6bI(f, "m", m)
@@ -232,7 +232,7 @@ func w6bCantorFlat(kp int) generator.Problem {
 	f["ternary_digits"] = w6bJoin(digits)
 	f["binary_digits"] = w6bJoin(bits)
 	q := fmt.Sprintf("When the Cantor set is built, the open interval \\((%d/%d,%d/%d)\\) is one of the middle thirds removed from \\([0,1]\\). The Cantor function is constant on that interval, and its value there is \\(A/%d\\). What is \\(A\\)? (enter a number)", left, den, right, den, den2)
-	ex := fmt.Sprintf("The interval follows the ternary endpoint 0.%s. On the Cantor set those digits become the binary digits %s, so \\(C\\) has already reached \\(%d/%d\\) at the endpoint and stays there across the removed interval. The numerator is %d.", w6bDigits(digits), w6bDigits(bits), a, den2, a)
+	ex := fmt.Sprintf(`The right endpoint \(%d/%d\) is \(0.%s2_3\) in ternary. Replacing each 2 by 1 gives the binary value \(0.%s1_2=%d/%d\). By continuity this is also the constant value on the gap, so \(A=%d\).`, right, den, w6bDigits(digits), w6bDigits(bits), a, den2, a)
 	return w6bR(kp, q, strconv.Itoa(a), ex, f)
 }
 
@@ -246,7 +246,7 @@ func w6bCantorSingular(kp int) generator.Problem {
 	w6bI(f, "k", k)
 	w6bI(f, "intervals", n)
 	q := fmt.Sprintf("The Cantor function is constant on every removed middle third and rises only on the Cantor set, which has measure zero. After %d stages of the construction the remaining set is a union of \\(N\\) closed intervals. What is \\(N\\)? (enter a number)", k)
-	ex := fmt.Sprintf("Each stage replaces every remaining interval with two, so after %d stages there are \\(2^{%d}=%d\\) closed intervals. Their intersection is the Cantor set, and it is on that measure-zero set that \\(C\\) does all of its rising.", k, k, n)
+	ex := fmt.Sprintf("Each stage replaces every remaining interval with two, so after %d stages there are \\(2^{%d}=%d\\) closed intervals. Intersecting the unions from all stages gives the Cantor set. It is on this measure-zero set that \\(C\\) does all of its rising.", k, k, n)
 	return w6bR(kp, q, strconv.Itoa(n), ex, f)
 }
 

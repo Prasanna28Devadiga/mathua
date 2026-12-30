@@ -2066,8 +2066,8 @@ func (g *riemannCriteriaGen) Generate(ctx generator.GeneratorContext) generator.
 	claims := []conceptClaim{
 		{question: "Is f(x)=x² Riemann integrable on [0,1]?", correct: "yes", reason: "x² is continuous on [0,1], and continuous functions on closed intervals are Riemann integrable.", distractors: []string{"no"}},
 		{question: "Is f(x)={0 for x rational, 1 for x irrational} Riemann integrable on [0,1]?", correct: "no", reason: "The upper sum = 1 and lower sum = 0 for any partition, so the integral does not exist (Dirichlet function).", distractors: []string{"yes"}},
-		{question: "Is f(x)=1/x Riemann integrable on [0,1]?", correct: "no", reason: "1/x is unbounded near 0, so it is not Riemann integrable on [0,1] (though the improper integral exists).", distractors: []string{"yes"}},
-		{question: "Is a function with finitely many discontinuities Riemann integrable?", correct: "yes", reason: "A bounded function with finitely many discontinuities on [a,b] is Riemann integrable.", distractors: []string{"no"}},
+		{question: `Let \(f(0)=0\) and \(f(x)=1/x\) for \(0<x\le 1\). Is \(f\) Riemann integrable on \([0,1]\)?`, correct: "no", reason: `The function is unbounded near 0, so it is not Riemann integrable on \([0,1]\). The improper integral also diverges: \(\int_t^1 dx/x=-\ln t\) grows without bound as \(t\) decreases to zero.`, distractors: []string{"yes"}},
+		{question: "Is a bounded function on \\([a,b]\\) with finitely many discontinuities Riemann integrable?", correct: "yes", reason: "A bounded function with finitely many discontinuities on [a,b] is Riemann integrable.", distractors: []string{"no"}},
 	}
 	return conceptPickMC(append(claims, computedConceptClaims("calc.integral.riemann_criteria")...))
 }
@@ -2292,7 +2292,7 @@ func (g *uniformContinuityGen) Generate(ctx generator.GeneratorContext) generato
 		return generator.Problem{
 			Question:    fmt.Sprintf("Is f(x) = %d x² uniformly continuous on ℝ? Enter yes or no.", k),
 			Answer:      "no",
-			Explanation: fmt.Sprintf("The points x_n = n and y_n = n + 1/n are within 1/n of each other, but f(x_n) - f(y_n) = %d(2 + 1/n²), which does not tend to zero. The slope grows without bound, so no single δ works at every point. By contrast √x on [0, ∞) is uniformly continuous: |√x - √y| ≤ √|x - y|, even though its derivative is unbounded at 0 and it is not Lipschitz.", k),
+			Explanation: fmt.Sprintf("The points x_n = n and y_n = n + 1/n are 1/n apart, but f(y_n) - f(x_n) = %d(2 + 1/n²), which does not tend to zero. Thus no single δ works at every point for ε = 1. By contrast √x on [0, ∞) is uniformly continuous: |√x - √y| ≤ √|x - y|, even though its derivative is unbounded near 0 and it is not Lipschitz.", k),
 		}
 	default:
 		a := 1 + rand.Intn(6)
@@ -2599,7 +2599,7 @@ func (g *cauchyCriterionSeriesGen) Generate(ctx generator.GeneratorContext) gene
 	table := []entry{
 		{"Do convergent series have partial sums forming a Cauchy sequence? (yes/no)", "yes", "\\(\\sum a_n\\) converges iff for every \\(\\varepsilon>0\\), there exists \\(N\\) such that \\(|\\sum_{k=m}^n a_k|<\\varepsilon\\) for all \\(n\\ge m>N\\); partial sums form a Cauchy sequence."},
 		{"If \\(\\sum a_n\\) converges, must \\(a_n\\) tend to 0? (yes/no)", "yes", "If \\(\\sum a_n\\) converges, then by Cauchy criterion with \\(n=m\\), \\(|a_m|<\\varepsilon\\) for \\(m>N\\), so \\(a_n \\to 0\\)."},
-		{"Does condensation say \\(\\sum f(n)\\) and \\(\\sum 2^n f(2^n)\\) share fate? (yes/no)", "yes", "Cauchy condensation: for decreasing positive \\(f\\), the condensed series \\(\\sum 2^n f(2^n)\\) has the same convergence as \\(\\sum f(n)\\); \\(\\sum f(n)\\) converges iff \\(\\sum 2^n f(2^n)\\) converges."},
+		{`For a positive nonincreasing sequence \(f(n)\), does Cauchy condensation imply that \(\sum f(n)\) and \(\sum 2^n f(2^n)\) converge or diverge together? (yes/no)`, "yes", `Each block from \(2^n\) to \(2^{n+1}-1\) has sum between \(2^n f(2^{n+1})\) and \(2^n f(2^n)\). The lower bound is half the next condensed term, so the two series converge or diverge together.`},
 		{"Does \\(a_n \\to 0\\) guarantee \\(\\sum a_n\\) converges? (yes/no)", "no", "Harmonic series: terms tend to 0 but the sum diverges. Necessary, not sufficient."},
 	}
 	e := table[rand.Intn(len(table))]

@@ -14,7 +14,7 @@ This is not a theorem about algebra. It is the axiom that rules out gaps in the 
 A = \{\, q \in \mathbb{Q} : q > 0 \text{ and } q^2 < 2 \,\}.
 \]
 
-The set is non-empty (\(1 \in A\)) and bounded above in \(\mathbb{Q}\) by 2. It has no least upper bound in \(\mathbb{Q}\). Suppose \(s \in \mathbb{Q}\) were one. Since no rational squares to 2, either \(s^2 < 2\) or \(s^2 > 2\). If \(s^2 < 2\), choose a small rational \(\delta > 0\) with \((s+\delta)^2 < 2\); then \(s+\delta \in A\), so \(s\) is not an upper bound. If \(s^2 > 2\), choose \(\delta > 0\) with \((s-\delta)^2 > 2\); then \(s-\delta\) is still an upper bound, so \(s\) is not the least one. Both cases contradict the choice of \(s\).
+The set is non-empty (\(1 \in A\)) and bounded above in \(\mathbb{Q}\) by 2. It has no least upper bound in \(\mathbb{Q}\). Suppose \(s \in \mathbb{Q}\) were one. Since no rational squares to 2, either \(s^2 < 2\) or \(s^2 > 2\). If \(s^2 < 2\), choose a small rational \(\delta > 0\) with \((s+\delta)^2 < 2\); then \(s+\delta \in A\), so \(s\) is not an upper bound. If \(s^2 > 2\), choose a small rational \(0 < \delta < s\) with \((s-\delta)^2 > 2\); then \(s-\delta\) is still an upper bound, so \(s\) is not the least one. Both cases contradict the choice of \(s\).
 
 Inside \(\mathbb{R}\) the same set has the least upper bound \(\sqrt{2}\), because completeness supplies one and \(s^2 = 2\) is the only value that survives the argument above. The distinction matters: in \(\mathbb{Q}\) the supremum **does not exist**; it is not a real number sitting outside the space.
 
@@ -31,7 +31,7 @@ The useful form of the definition is local. A number \(s\) is \(\sup A\) exactly
 
 Condition (i) says \(s\) bounds \(A\); condition (ii) says no smaller number does. The pair determines \(s\) uniquely: if \(s\) and \(s'\) both satisfy it, then \(s \le s'\) and \(s' \le s\), so \(s = s'\). Dually, \(i = \inf A\) exactly when \(i \le a\) for all \(a \in A\) and every \(\varepsilon > 0\) admits \(a \in A\) with \(a < i + \varepsilon\).
 
-**Example.** Two examples show the edge need not belong to the set. For \(A = (0,1)\), the number 1 satisfies both conditions: it bounds the interval, and for any \(\varepsilon > 0\) the point \(\max(1/2, 1-\varepsilon/2)\) lies in \(A\) and exceeds \(1-\varepsilon\). Hence \(\sup(0,1) = 1\), while \(1 \notin (0,1)\). For \(A = \{\, 1 - 1/n : n \ge 1 \,\}\), again \(\sup A = 1\): every element is below 1, and \(1 - 1/n > 1 - \varepsilon\) once \(n > 1/\varepsilon\). The infimum is 0, also not in the set.
+**Example.** Two examples show the edge need not belong to the set. For \(A = (0,1)\), the number 1 satisfies both conditions: it bounds the interval, and for any \(\varepsilon > 0\) the point \(\max(1/2, 1-\varepsilon/2)\) lies in \(A\) and exceeds \(1-\varepsilon\). Hence \(\sup(0,1) = 1\), while \(1 \notin (0,1)\). For \(A = \{\, 1 - 1/n : n \ge 1 \,\}\), again \(\sup A = 1\): every element is below 1, and \(1 - 1/n > 1 - \varepsilon\) once \(n > 1/\varepsilon\). The infimum is 0, attained at \(n=1\), so it is also the minimum.
 
 ## Supremum
 

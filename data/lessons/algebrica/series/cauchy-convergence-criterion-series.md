@@ -14,9 +14,9 @@ This criterion relies on the [Cauchy convergence criterion](<../cauchy-sequence/
 
 ## Cauchy’s convergence criterion
 
-Let \( \sum_{k=1}^{\infty} a_k \) be a series. According to Cauchy’s criterion, the series is convergent if and only if the following condition holds:
+Let \( \sum_{k=1}^{\infty} a_k \) be a series of real numbers. According to Cauchy’s criterion, the series is convergent if and only if the following condition holds:
 
-\[\forall \, \varepsilon > 0 \ \exists \, \nu \in \mathbb{N}\, : \ \left| \sum_{k=\nu+1}^{\nu+p} a_k \right| < \varepsilon \quad \forall \, p \in \mathbb{N} \]
+\[\forall \varepsilon > 0\ \exists \nu\in\mathbb{N}\ \forall n\ge\nu\ \forall p\in\mathbb{N}:\quad \left|\sum_{k=n+1}^{n+p}a_k\right| < \varepsilon.\]
 
 In simple words, the sum of any tail of the series, starting from some sufficiently large index, must be arbitrarily small. This ensures that the partial sums become closer and closer, which implies convergence.
 
@@ -24,7 +24,7 @@ In simple words, the sum of any tail of the series, starting from some sufficien
 To prove this, we apply the Cauchy convergence criterion for sequences to the given series.
 
   * Recall that a series \( \sum a_k \) converges if and only if the sequence of its partial sums \( s_n = \sum_{k=1}^{n} a_k \) converges.
-  * Therefore, the series converges if and only if the sequence \( (s_n) \) is a Cauchy sequence.
+  * Every convergent sequence is Cauchy. Conversely, completeness of \(\mathbb{R}\) ensures that if \((s_n)\) is Cauchy then it converges.
 
 
 In the case of a series, the difference between two partial sums can be written as:
@@ -43,7 +43,7 @@ for all \( p \in \mathbb{N} \), provided that \( n \) is large enough. In our ca
 
 \[\left| \sum_{k=n+1}^{n+p} a_k \right| \]
 
-represents a tail of the series. If this tail becomes small when \( n \) is large enough, then it behaves just like the \( \varepsilon \) in the Cauchy condition for sequences. In other words, the tail plays the role of the difference we want to make arbitrarily small. For this reason, the criterion is proven.
+represents a finite tail. Any two partial sums with indices \(m>n\ge\nu\) give such a tail by taking \(p=m-n\). Thus the displayed bound for all starting indices \(n\ge\nu\) and all lengths \(p\) is exactly the Cauchy condition for the partial sums.
 
 ## Example 1
 

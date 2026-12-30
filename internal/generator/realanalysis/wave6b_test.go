@@ -1,6 +1,8 @@
 package realanalysis
 
 import (
+	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -74,6 +76,62 @@ var w6bKinds = []string{
 	"closed_graph", "hahn_banach", "weak_convergence",
 }
 
+// Build the staircase by splitting each surviving interval and bisecting
+// its range. This checks the printed gap, not the generator's digit prefix.
+func TestCantorGapValues(t *testing.T) {
+	type gap struct{ left, right, den int }
+	type value struct{ num, den int }
+	want := make(map[gap]value)
+	starts := []int{0}
+	den := 1
+	for stage := 1; stage <= 5; stage++ {
+		den *= 3
+		var next []int
+		for _, start := range starts {
+			left := 3*start + 1
+			next = append(next, left-1)
+			// Each new surviving interval carries the same rise. Count
+			// those to the left of the gap, including its left neighbour.
+			if stage > 1 {
+				want[gap{left, left + 1, den}] = value{len(next), 1 << stage}
+			}
+			next = append(next, left+1)
+		}
+		starts = next
+	}
+
+	reg := generator.NewRegistry()
+	Register(reg)
+	pattern := regexp.MustCompile(`\((\d+)/(\d+),(\d+)/(\d+)\).*A/(\d+)`)
+	seen := make(map[gap]bool)
+	for seed := int64(1); seed <= 2000; seed++ {
+		p, err := reg.GenerateContext("ra.deriv.cantor_function", generator.GeneratorContext{Seed: seed, KPOrdinal: 2})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := pattern.FindStringSubmatch(p.Question)
+		if m == nil || m[2] != m[4] {
+			t.Fatalf("cannot read gap and denominator: %s", p.Question)
+		}
+		left, _ := strconv.Atoi(m[1])
+		right, _ := strconv.Atoi(m[3])
+		den, _ := strconv.Atoi(m[2])
+		g := gap{left, right, den}
+		v, ok := want[g]
+		if !ok || p.Answer != strconv.Itoa(v.num) || m[5] != strconv.Itoa(v.den) {
+			t.Fatalf("%s got %s/%s, want %d/%d", p.Question, p.Answer, m[5], v.num, v.den)
+		}
+		if p.Facts["binary_denominator"] != m[5] || p.Facts["answer"] != p.Answer ||
+			!strings.Contains(p.Explanation, fmt.Sprintf("=%d/%d", v.num, v.den)) {
+			t.Fatalf("gap value missing from facts or solution: %+v", p)
+		}
+		seen[g] = true
+	}
+	if len(seen) != len(want) {
+		t.Fatalf("saw %d of %d gaps", len(seen), len(want))
+	}
+}
+
 func TestWave6BRealAnswers(t *testing.T) {
 	for _, kind := range w6bKinds {
 		for kp := 1; kp <= 3; kp++ {
@@ -107,6 +165,10 @@ func w6bTestReal(t *testing.T, kind string, kp int, p generator.Problem) int {
 		a := 0
 		for _, d := range w6bTestInts(t, p, "ternary_digits") {
 			a = a*2 + d/2
+		}
+		if kp == 2 {
+			// The gap reaches the right endpoint, whose next ternary digit is 2.
+			return 2*a + 1
 		}
 		return a
 	case "outer_measure":

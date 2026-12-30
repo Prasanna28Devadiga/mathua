@@ -45,6 +45,10 @@ func TestBoundedVariationAnswersRecompute(t *testing.T) {
 			case "absolute":
 				want = 2 * repairRAFact(t, p, "a")
 			case "step":
+				// An arbitrary value at a jump can add extra variation.
+				if !strings.Contains(p.Question, "right-continuous") {
+					t.Fatalf("jump values not specified: %s", p.Question)
+				}
 				m := jumpSizes.FindStringSubmatch(p.Question)
 				if m == nil {
 					t.Fatalf("bounded variation kp1: step question has no jump list: %s", p.Question)
@@ -105,7 +109,7 @@ func TestBoundedVariationPoolVerdicts(t *testing.T) {
 	}{
 		{"$x$ on $[0, 1]$", true},
 		{"$\\tan x$ on $(0, 1]$", true},
-		{"$\\tan x$ on $(0, 1.6]$", false},
+		{"$\\tan x$ on $(0, \\pi/2)$", false},
 		{"$x \\sin(1/x)$ on $(0, 1]$", false},
 		{"$\\sin(1/x)$ on $(0, 1]$", false},
 		{"a step function with finitely many jumps on $[0, 1]$", true},

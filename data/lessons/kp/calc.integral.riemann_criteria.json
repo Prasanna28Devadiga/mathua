@@ -24,7 +24,7 @@
     "section": "Sufficient conditions and non-examples",
     "subgoals": [
       "Prove that a continuous function is integrable using uniform continuity",
-      "Prove that a monotone function has gap at most mesh times f(b) minus f(a)",
+      "Prove that a monotone function has gap at most mesh times |f(b) - f(a)|",
       "Cover finitely many discontinuities by small intervals and bound the rest",
       "Show that the Dirichlet function fails while Thomae's function integrates to zero"
     ]

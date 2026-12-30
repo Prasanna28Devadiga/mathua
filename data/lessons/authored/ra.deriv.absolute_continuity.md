@@ -1,6 +1,6 @@
 # Absolute continuity
 
-Absolute continuity is the hypothesis that makes the fundamental theorem of calculus true for every point, not only almost everywhere. It is a statement about how the total variation of a function on a finite family of disjoint intervals is controlled by the total length of those intervals, and that control is exactly what integration by parts and the change of variables formula need.
+An absolutely continuous function on \([a,b]\) can be recovered at every point from its initial value and the Lebesgue integral of its derivative. The derivative itself need only exist almost everywhere.
 
 ## Definition and first consequences
 
@@ -33,7 +33,7 @@ which is finite because \(f'\) is continuous on a compact interval. Given \(\var
 \]
 Summing,
 \[
-\sum_k |f(b_k) - f(a_k)| \le M \sum_k (b_k - a_k) < M \delta < \varepsilon.
+\sum_k |f(b_k) - f(a_k)| \le M \sum_k (b_k - a_k) \le M \delta < \varepsilon.
 \]
 Hence \(f\) is absolutely continuous. \(\square\)
 
@@ -67,7 +67,7 @@ so \(\delta = \varepsilon/L\) works when \(L > 0\), and any \(\delta\) works whe
 \[
 \sqrt{x} = \int_0^x \frac{1}{2\sqrt{t}}\, dt.
 \]
-This is the model case: absolute continuity is the class of functions that are integrals of integrable functions.
+In general an absolutely continuous function has the form \(f(x)=f(a)+\int_a^x h(t)\,dt\) with \(h\) Lebesgue integrable. Here \(f(0)=0\).
 
 **Counterexample.** The function
 \[
@@ -77,7 +77,7 @@ is continuous on \([0, 1]\) but not absolutely continuous. Its total variation o
 
 ## The fundamental theorem
 
-**Theorem.** Let \(f : [a, b] \to \mathbb{R}\) be absolutely continuous. Then \(f\) is differentiable almost everywhere, its derivative \(f'\) is integrable, and for every \(x \in [a, b]\),
+**Theorem.** Let \(f : [a, b] \to \mathbb{R}\) be absolutely continuous. Then \(f\) is differentiable almost everywhere, its derivative \(f'\) is Lebesgue integrable, and for every \(x \in [a, b]\),
 \[
 f(x) = f(a) + \int_a^x f'(t)\, dt.
 \]
@@ -138,7 +138,7 @@ Apply the lemma with \(\eta = \delta/2\), and let \(U_\delta\) be the union of t
 |g(x+h)-g(x)| \le \varepsilon h .
 \]
 
-On the complement, absolute continuity gives total variation below \(\varepsilon\). The selected intervals and their complement partition \([c,d]\), so the variation over \([c,d]\) is at most the sum of the variations over the two parts. Therefore
+On the remaining intervals, absolute continuity bounds the sum of the absolute endpoint changes by \(\varepsilon\). Adding these changes and those on the selected intervals bounds \(|g(d)-g(c)|\) by the triangle inequality. Thus
 
 \[
 |g(d) - g(c)| \le \varepsilon \sum |I_j| + \varepsilon \le \varepsilon (d - c) + \varepsilon.
@@ -156,7 +156,7 @@ which is the usual computation. For the Cantor function the hypothesis fails, an
 
 The corollary is the precise sense in which the Cantor function is not an integral: it has the derivative of a constant and the values of a nonconstant function, and absolute continuity is the hypothesis that rules out exactly that possibility.
 
-**Proposition.** Absolute continuity is preserved by sums, products and composition with a Lipschitz function, and if \(f\) is absolutely continuous and \(f' \in L^1\), then the integration by parts formula holds with the boundary terms evaluated at every point of the interval.
+**Proposition.** If \(f\) and \(g\) are absolutely continuous on \([a,b]\), so are \(f+g\) and \(fg\). If \(H\) is Lipschitz on the range of \(f\), then \(H\circ f\) is absolutely continuous. Applying the fundamental theorem to \(fg\) and using the product rule almost everywhere gives integration by parts.
 
 These closure properties are why the class is the natural domain of the fundamental theorem: it is closed under the operations that appear in the applications, and it is strictly larger than \(C^1\).
 

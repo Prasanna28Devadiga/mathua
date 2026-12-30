@@ -359,7 +359,7 @@ func boundedVariationProblem(o int) generator.Problem {
 				}
 				directions[i] = sign
 			}
-			return raBridgeProblemWithFacts(o, fmt.Sprintf("A step function has successive jumps of sizes %s at successive points and is constant between jumps. What is its total variation on the interval? (enter a number)", strings.Join(jumps, ", ")), strconv.Itoa(total),
+			return raBridgeProblemWithFacts(o, fmt.Sprintf("A right-continuous step function has jumps of sizes %s at successive interior points. It is constant on each piece, including the final endpoint. What is its total variation on the interval? (enter a number)", strings.Join(jumps, ", ")), strconv.Itoa(total),
 				fmt.Sprintf("The absolute value of each jump counts once, so the total variation is %s = %d, whatever the directions %s.", strings.Join(jumps, " + "), total, strings.Join(directions, ", ")), facts("step", map[string]int{"total": total}))
 		}
 	case 2:
@@ -407,7 +407,7 @@ func boundedVariationPool() []raBridgeItem {
 		{"$x^2$ on $[0, 1]$", true, "monotone increasing"},
 		{"$e^x$ on $[0, 1]$", true, "monotone increasing"},
 		{"$\\arctan x$ on $[0, 1]$", true, "monotone increasing"},
-		{"a step function with finitely many jumps on $[0, 1]$", true, "the variation is the sum of the jumps"},
+		{"a step function with finitely many jumps on $[0, 1]$", true, "there are only finitely many changes of value"},
 		{"$|x|$ on $[-1, 1]$", true, "monotone on each side of zero"},
 		{"$\\sqrt{x}$ on $[0, 1]$", true, "monotone increasing"},
 		{"$\\sin x$ on $[0, 1]$", true, "monotone on this interval"},
@@ -417,7 +417,7 @@ func boundedVariationPool() []raBridgeItem {
 		{"$x \\sin(1/x)$ on $(0, 1]$", false, "its variation is unbounded near zero"},
 		{"$x^2 \\sin(1/x^2)$ on $(0, 1]$", false, "its variation is unbounded near zero"},
 		{"$1/x$ on $(0, 1]$", false, "it is unbounded"},
-		{"$\\tan x$ on $(0, 1.6]$", false, "it is unbounded near $\\pi/2$, and $\\pi/2 < 1.6$"},
+		{"$\\tan x$ on $(0, \\pi/2)$", false, "it is unbounded as $x$ approaches $\\pi/2$ from below"},
 		{"$e^{1/x}$ on $(0, 1]$", false, "it is unbounded near zero"},
 		{"$1/(1-x)$ on $(0, 1)$", false, "it is unbounded near 1"},
 	}

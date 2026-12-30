@@ -4,7 +4,7 @@ The Riemann integral is built from two approximations: rectangles that sit above
 
 ## Partitions, upper sums and lower sums
 
-Let \(f : [a, b] \to \mathbb{R}\) be bounded. A **partition** of \([a, b]\) is a finite set
+Let \(a<b\) and let \(f : [a, b] \to \mathbb{R}\) be bounded. A **partition** of \([a, b]\) is a finite set
 \[
 P = \{a = x_0 < x_1 < \cdots < x_n = b\}.
 \]
@@ -18,7 +18,7 @@ U(f, P) = \sum_{i=1}^{n} M_i \Delta x_i, \qquad L(f, P) = \sum_{i=1}^{n} m_i \De
 \]
 Because \(m_i \le M_i\), every partition satisfies \(L(f, P) \le U(f, P)\). The **mesh** of \(P\) is \(\|P\| = \max_i \Delta x_i\).
 
-Boundedness is part of the hypothesis. An unbounded function has \(M_i = \infty\) or \(m_i = -\infty\) on some interval, so neither sum is a real number; the Riemann integral is defined only for bounded functions.
+Boundedness is part of the hypothesis. An unbounded function has \(M_i = \infty\) or \(m_i = -\infty\) on some interval, so at least one of the two sums is not finite; the Riemann integral is defined only for bounded functions.
 
 **Lemma.** If \(Q\) refines \(P\), meaning \(P \subseteq Q\), then
 \[
@@ -109,11 +109,11 @@ U(f, P) - L(f, P) = \sum_i \bigl(f(x_i) - f(x_{i-1})\bigr)\Delta x_i \le \|P\| \
 \]
 because the sum telescopes. Given \(\varepsilon > 0\), choose a partition with mesh below \(\varepsilon/(f(b) - f(a))\) when \(f(b) > f(a)\); a constant function is trivially integrable. The epsilon criterion applies, and the decreasing case is the same with the signs reversed. \(\square\)
 
-The bound is worth reading: the gap is at most the mesh times the total variation \(f(b) - f(a)\). For \(f(x) = x\) on \([0,1]\), the total variation is 1 and the gap is \(1/n\), which matches the computation above.
+The bound is worth reading: the gap is at most the mesh times the total variation \(|f(b)-f(a)|\) for either direction of monotonicity. For \(f(x) = x\) on \([0,1]\), the total variation is 1 and the gap is \(1/n\), which matches the computation above.
 
 **Theorem.** If \(f\) is bounded and has finitely many discontinuities in \([a, b]\), then \(f\) is Riemann integrable.
 
-*Sketch.* Let \(|f| \le M\). Given \(\varepsilon > 0\), cover the finitely many discontinuities by finitely many open intervals whose total length is below \(\varepsilon/(4M)\). On the complement, a finite union of closed intervals, \(f\) is uniformly continuous, so a sufficiently fine partition there has oscillation sum below \(\varepsilon/2\). Adding the boundary points of the cover produces a partition of \([a, b]\) whose total gap is below \(\varepsilon\). \(\square\)
+*Sketch.* Choose \(M>0\) with \(|f| \le M\). Given \(\varepsilon > 0\), cover the finitely many discontinuities by finitely many open intervals whose total length is below \(\varepsilon/(4M)\). Since the oscillation is at most \(2M\), these intervals contribute less than \(\varepsilon/2\) to the gap. On the complement, a finite union of closed intervals, \(f\) is uniformly continuous, so a sufficiently fine partition there has oscillation sum below \(\varepsilon/2\). Adding the boundary points of the cover produces a partition of \([a, b]\) whose total gap is below \(\varepsilon\). \(\square\)
 
 **Example (Thomae's function).** Define \(f(x) = 1/q\) when \(x = p/q\) is rational in lowest terms with \(q \ge 1\), and \(f(x) = 0\) when \(x\) is irrational. This function is discontinuous at every rational and continuous at every irrational, so its discontinuity set is infinite, yet it is integrable with integral 0. For a given \(\varepsilon > 0\) there are only finitely many rationals with denominator \(q \le 1/\varepsilon\) in \([0,1]\); cover them by finitely many intervals of total length below \(\varepsilon\). On the rest of the interval, \(f < \varepsilon\), so the upper sum is at most \(\varepsilon + \varepsilon\). Hence the gap can be made small.
 

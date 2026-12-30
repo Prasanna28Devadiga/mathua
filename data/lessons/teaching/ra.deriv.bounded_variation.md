@@ -32,7 +32,7 @@ The definition has three parts that are easy to lose. The partitions are finite 
 |f(x)| \le |f(a)| + V_a^b(f) \qquad \text{for every } x \in [a,b].
 \]
 
-*Proof.* For \(x \in [a,b]\), the two-point partition \(a < x\) together with the endpoint \(b\) gives
+*Proof.* For \(x \in [a,b]\), the partition consisting of the distinct points of \(\{a,x,b\}\) gives
 
 \[
 |f(x) - f(a)| \le S_{\{a,x,b\}}(f) \le V_a^b(f).
@@ -62,7 +62,7 @@ because the absolute values can be dropped for an increasing function and the su
 
 The variation is not the range of the function, which is \([-1,1]\) and has length 2. It counts the travel, including the return trip.
 
-**Example.** A step function with jumps of sizes 2, 3 and 1 at three interior points has total variation \(2+3+1=6\) if all jumps go upward. If the middle jump is downward, the absolute value makes its contribution 3 again, so the total variation is the sum of the absolute jump sizes.
+**Example.** A right-continuous step function with exactly three jumps of sizes 2, 3 and 1, all at interior points, has total variation \(2+3+1=6\) if all jumps go upward. If the middle jump is downward, the absolute value makes its contribution 3 again, so the total variation is the sum of the absolute jump sizes.
 
 **Counterexample (continuous does not imply bounded variation).** Define
 
@@ -111,7 +111,7 @@ N_a^x(f) = \sup_{P} \sum_{i=1}^{n} \max\bigl(f(x_{i-1}) - f(x_i), 0\bigr),
 
 where the supremum is over finite partitions of \([a,x]\). These are the **positive variation** and the **negative variation**. Both are nondecreasing functions of \(x\), because a partition of \([a,x]\) extends to a partition of \([a,y]\) for \(y > x\) by adding the point \(y\), and the added term is nonnegative.
 
-**Lemma.** For every \(x \in [a,b]\),
+**Lemma.** If \(f\in BV[a,b]\), then for every \(x \in [a,b]\),
 
 \[
 P_a^x(f) + N_a^x(f) = V_a^x(f), \qquad P_a^x(f) - N_a^x(f) = f(x) - f(a).
@@ -123,7 +123,13 @@ P_a^x(f) + N_a^x(f) = V_a^x(f), \qquad P_a^x(f) - N_a^x(f) = f(x) - f(a).
 A_P + B_P = S_P(f).
 \]
 
-Taking suprema over a common refinement of a partition for \(A\) and one for \(B\) gives \(P + N = V\). More explicitly, every partition satisfies \(A_P + B_P = S_P(f) \le V\), so \(P + N \le V\). Conversely, any two partitions have a common refinement \(R\), and \(A_R + B_R \ge A_P + B_Q\), so \(V \le P + N\). For the difference, \(A_P - B_P = f(x) - f(a)\) for every partition, because the positive and negative parts telescope separately. Hence \(A_P = f(x) - f(a) + B_P \le f(x) - f(a) + N\), so \(P - N \le f(x) - f(a)\). The same argument with the roles exchanged gives \(N - P \le -(f(x)-f(a))\), so \(P - N \ge f(x) - f(a)\). The two inequalities give equality. \(\square\)
+The signed increments telescope, so \(A_P - B_P = f(x)-f(a)\) for every partition. Write \(D=f(x)-f(a)\). Solving the two equations gives
+
+\[
+A_P=\frac{S_P(f)+D}{2},\qquad B_P=\frac{S_P(f)-D}{2}.
+\]
+
+Since \(D\) is independent of the partition, taking suprema replaces \(S_P(f)\) by \(V_a^x(f)\) in both expressions. This is finite by hypothesis, so adding and subtracting the results gives the two identities. \(\square\)
 
 The Jordan decomposition is a derivation from the two variation functions, not a restatement of the definition.
 
@@ -164,11 +170,11 @@ Thus \(f\) has bounded variation. \(\square\)
 
 The decomposition is not unique: adding the same increasing function to both \(g\) and \(h\) leaves \(f\) unchanged. The construction above is the canonical one with \(h(a)=0\).
 
-**Corollary.** A function of bounded variation has at most countably many discontinuities. At every discontinuity the left and right limits exist.
+**Corollary.** A function of bounded variation has at most countably many discontinuities. Both one-sided limits exist at each interior point. At each endpoint the limit from inside the interval exists.
 
-*Proof sketch.* The functions \(g\) and \(h\) are monotone. A monotone function has at most countably many discontinuities: for each positive integer \(m\), only finitely many jumps can exceed \(1/m\), because the total increase is finite. The union over \(m\) of those finite sets is countable. A monotone function has a left limit and a right limit at every point of the interval. The difference \(f = g - h\) therefore has one-sided limits at every point, and it can fail to be continuous only where \(g\) or \(h\) fails, a countable set. \(\square\)
+*Proof sketch.* The functions \(g\) and \(h\) are monotone. A monotone function has at most countably many discontinuities: for each positive integer \(m\), only finitely many jumps can exceed \(1/m\), because the total increase is finite. The union over \(m\) of those finite sets is countable. A monotone function has finite limits from each side available in the interval. The difference \(f = g - h\) therefore has one-sided limits at every point, and it can fail to be continuous only where \(g\) or \(h\) fails, a countable set. \(\square\)
 
-A discontinuity of a bounded variation function is either a jump, where the two one-sided limits differ, or a removable discontinuity, where the limits agree but the value at the point differs. A step function has jumps. Changing the value of a continuous bounded variation function at an interior point by \(\delta\) produces a removable discontinuity and increases the variation by \(2|\delta|\); at an endpoint the increase is \(|\delta|\). The old slogan that every discontinuity is a jump is therefore too strong.
+An interior discontinuity of a bounded variation function is either a jump, where the two one-sided limits differ, or a removable discontinuity, where the limits agree but the value at the point differs. A step function has jumps. Changing the value of a continuous bounded variation function at an interior point by \(\delta\) produces a removable discontinuity and increases the variation by \(2|\delta|\); at an endpoint the increase is \(|\delta|\). The old slogan that every discontinuity is a jump is therefore too strong.
 
 ## The algebra of variation
 
@@ -239,4 +245,4 @@ The space contains every monotone function, every Lipschitz function and every f
 
 ## Connections and related ideas
 
-Bounded variation sits between monotone functions and absolutely continuous functions. A function is absolutely continuous exactly when it is the integral of its derivative, and every such function has bounded variation. Every function of bounded variation is the difference of two monotone functions. The variation norm makes \(BV[a,b]\) a Banach space, and the Riemann-Stieltjes integral uses it as the natural class of integrators. The Cantor function is the standard warning: it is continuous and monotone, hence of bounded variation, but it is not absolutely continuous, so bounded variation alone does not give the fundamental theorem of calculus.
+Monotone functions and absolutely continuous functions both have bounded variation. For an absolutely continuous function, \(f(x)=f(a) + \int_a^x f'(t)\,dt\) for every \(x\), with the derivative defined almost everywhere and integrated in the Lebesgue sense. Every function of bounded variation is the difference of two monotone functions. The variation norm makes \(BV[a,b]\) a Banach space, and the Riemann-Stieltjes integral uses it as the natural class of integrators. The Cantor function is the standard warning: it is continuous and monotone, hence of bounded variation, but it is not absolutely continuous, so bounded variation alone does not give the fundamental theorem of calculus.

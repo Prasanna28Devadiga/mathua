@@ -12,7 +12,9 @@ The function is constant on every removed interval. Those intervals have total l
 
 ## A singular function
 
-A singular function is continuous and nondecreasing. Its derivative is zero almost everywhere. The Cantor function is the model case, and it satisfies \(C(1) - C(0) = 1\) while \(\int_0^1 C'(t)\,dt = 0\). It also maps the Cantor set onto \([0,1]\), so it is not injective.
+Here we use **singular function** for a continuous nondecreasing function with derivative zero almost everywhere. The Cantor function satisfies \(C(1)-C(0)=1\) while \(\int_0^1 C'(t)\,dt=0\). It cannot be absolutely continuous: the fundamental theorem for absolutely continuous functions would make these quantities equal.
+
+The function is not injective, even on the Cantor set: the distinct endpoints of the first gap satisfy \(C(1/3)=C(2/3)=1/2\). It maps the Cantor set onto \([0,1]\) because continuity gives the full range and every gap value also occurs at a retained endpoint.
 
 The Cantor function separates continuity from absolute continuity, and its flat steps show that a derivative can vanish almost everywhere while the function still climbs.
 
@@ -22,7 +24,11 @@ There is a continuous nondecreasing $F : [0,1] \to [0,1]$ with $F(0) = 0$, $F(1)
 
 ## Proof
 
-On the middle third $(1/3, 2/3)$ set $F = 1/2$; on the removed thirds of the remaining intervals set $F = 1/4$ and $3/4$; continue on the $2^n$ intervals removed at stage $n$, assigning the constant value $(2k+1)/2^{n+1}$. The construction is consistent because the values assigned on adjacent intervals agree at shared endpoints, and it is uniformly continuous since the oscillation on any stage-$n$ gap is $2^{-n}$. Extend to $[0,1]$ by continuity. The derivative vanishes on the complement of the Cantor set, which has full measure.
+Start with \(F_0(x)=x\). At each stage keep the old flat pieces. On each remaining interval, keep the endpoint values, set the middle third equal to their average and interpolate linearly on the two outer thirds. This gives a continuous nondecreasing function \(F_n\) after \(n\) stages.
+
+Each split halves the rise. After stage \(n\) each of the \(2^n\) remaining intervals has rise \(2^{-n}\). The next gaps, numbered \(k=0,\ldots,2^n-1\) from left to right, therefore have values \((2k+1)/2^{n+1}\): the midpoints of the corresponding ranges.
+
+For \(m>n\), the functions \(F_m\) and \(F_n\) agree on old gaps and at all stage-\(n\) endpoints. Between the endpoints of each remaining interval both stay in the same range of width \(2^{-n}\). Thus \(\lVert F_m-F_n\rVert_\infty\le 2^{-n}\), so the sequence converges uniformly to a continuous nondecreasing function \(F\) with the same endpoint values. On every open gap it is constant, hence has derivative zero. These gaps have full measure since the total remaining length \((2/3)^n\) tends to zero.
 
 ## Worked example
 
@@ -32,7 +38,7 @@ Evaluate the Cantor function at $1/4$ and $1/3$.
 
 **Step 2.** $1/3 = 0.0222\ldots_3$ gives $0.0111\ldots_2 = 1/2$.
 
-**Step 3.** Both values match the plateau assignments.
+**Step 3.** The value \(1/2\) is the height of the first plateau. In contrast, \(1/3\) is not a plateau height: every gap value has a power of two as its reduced denominator.
 
 **Answer.** $F(1/4) = 1/3$ and $F(1/3) = 1/2$.
 
