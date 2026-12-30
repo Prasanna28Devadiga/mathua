@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css'
 import Link from 'next/link'
 import { useMemo, useRef, useState } from 'react'
 import {
+  BookOpen,
   Check,
   ChevronDown,
   FileText,
@@ -652,6 +653,7 @@ const CORE_PILLARS = [
   'SymPy symbolic grading (12 answer types)',
   'FSRS-6 spaced repetition + FIRe credit',
   'MIT open source · zero account wall',
+  'Optional API tools: playbooks, opt-in memory and sandboxed pages',
 ] as const
 
 const PLUS_CAPABILITIES = [
@@ -675,6 +677,13 @@ const PLUS_CAPABILITIES = [
     detail:
       'Page-cited search over your uploaded textbooks, 31 supported AI providers (including Ollama and custom endpoints) and read-only MCP for Claude, ChatGPT, Cursor and VS Code.',
   },
+  {
+    icon: BookOpen,
+    title: 'Study reports & exports',
+    metric: 'JSON & CSV · 24h expiry',
+    detail:
+      'Build study reports and progress CSV summaries from your courses, mastery and attempts. Exports expire after 24 hours, download with your authenticated account and never include credentials or private model history.',
+  },
 ] as const
 
 const FAQS = [
@@ -692,11 +701,11 @@ const FAQS = [
   },
   {
     q: 'Is Mathua really free?',
-    a: `Yes. All ${conceptCount.toLocaleString()} concepts across ${domainCount} domains, the diagnostic, worked lessons, generated practice, mastery checks and FSRS-6 reviews are free forever under MIT.`,
+    a: `Yes. All ${conceptCount.toLocaleString()} concepts across ${domainCount} domains, the diagnostic, worked lessons, generated practice, mastery checks and FSRS-6 reviews are free forever under MIT. Optional playbooks, opt-in memory, sandboxed pages and the raw privacy export are free too. Formatted study reports and CSV exports are part of Mathua Plus.`,
   },
   {
     q: 'Does AI grade my answers or write the lessons?',
-    a: 'No. Every concept, prerequisite and grade is owned by Mathua’s verified curriculum and SymPy symbolic grader. In Mathua Plus, AI powers Course Mapper, Socratic coaching without answer leaks and page-cited search over your uploaded textbooks.',
+    a: 'No. Every concept, prerequisite and grade is owned by Mathua’s verified curriculum and SymPy symbolic grader. Opt-in memory never feeds mastery or grading. In Mathua Plus, AI powers Course Mapper, Socratic coaching without answer leaks and page-cited search over your uploaded textbooks.',
   },
 ] as const
 

@@ -112,30 +112,35 @@ func (a playbookAccess) CreatePlaybook(ctx context.Context, p playbooks.Playbook
 			return existing, false, nil
 		}
 	}
-	if _, err := tx.ExecContext(ctx, a.rebind(`
+	res, err := tx.ExecContext(ctx, a.rebind(`
 		INSERT INTO playbooks
 			(id, student_id, workspace_id, slug, name, description, version, license, owner, category, instructions,
 			 references_json, frontmatter_json, source_filename, checksum, idempotency_key, provenance_json, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT DO NOTHING
 	`), p.ID, p.StudentID, p.WorkspaceID, p.Slug, p.Name, p.Description, p.Version, p.License, p.Owner, p.Category,
 		p.Instructions, p.ReferencesJSON, p.FrontmatterJSON, p.SourceFilename, p.Checksum, p.IdempotencyKey,
-		p.ProvenanceJSON, p.CreatedAt.UnixNano(), p.UpdatedAt.UnixNano()); err != nil {
-		msg := strings.ToLower(err.Error())
-		if strings.Contains(msg, "unique") || strings.Contains(msg, "duplicate") {
-			if p.IdempotencyKey != "" {
-				if existing, getErr := playbookByKey(ctx, tx, a.rebind, p.StudentID, p.IdempotencyKey); getErr == nil && existing != nil {
-					if existing.Checksum != p.Checksum {
-						return nil, false, playbooks.ErrConflict
-					}
-					if commitErr := tx.Commit(); commitErr != nil {
-						return nil, false, commitErr
-					}
-					return existing, false, nil
-				}
-			}
-			return nil, false, playbooks.ErrConflict
-		}
+		p.ProvenanceJSON, p.CreatedAt.UnixNano(), p.UpdatedAt.UnixNano())
+	if err != nil {
 		return nil, false, fmt.Errorf("playbook: create: %w", err)
+	}
+	changed, err := res.RowsAffected()
+	if err != nil {
+		return nil, false, err
+	}
+	if changed == 0 {
+		if p.IdempotencyKey != "" {
+			if existing, getErr := playbookByKey(ctx, tx, a.rebind, p.StudentID, p.IdempotencyKey); getErr == nil && existing != nil {
+				if existing.Checksum != p.Checksum {
+					return nil, false, playbooks.ErrConflict
+				}
+				if commitErr := tx.Commit(); commitErr != nil {
+					return nil, false, commitErr
+				}
+				return existing, false, nil
+			}
+		}
+		return nil, false, playbooks.ErrConflict
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, false, err

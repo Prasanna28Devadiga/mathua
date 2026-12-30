@@ -54,7 +54,11 @@ func decodeTurnJSON(w http.ResponseWriter, r *http.Request, dst any, limit int64
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
-		return err
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			return err
+		}
+		return turns.ErrInvalid
 	}
 	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
 		return turns.ErrInvalid
@@ -66,7 +70,11 @@ func readTurnJSONObject(w http.ResponseWriter, r *http.Request, limit int64) ([]
 	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		return nil, err
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			return nil, err
+		}
+		return nil, turns.ErrInvalid
 	}
 	trimmed := bytes.TrimSpace(body)
 	if len(trimmed) == 0 || trimmed[0] != '{' || !json.Valid(trimmed) {
@@ -167,7 +175,7 @@ func (s *Server) handleAITurns(w http.ResponseWriter, r *http.Request) {
 			writeError(w, "capability not available on this plan", http.StatusForbidden)
 			return
 		}
-		if req.Capability == "document_assistant" && !s.agentEnabled() {
+		if req.Capability == "document_assistant" && !s.agentReady() {
 			writeError(w, "the document assistant is not enabled", http.StatusServiceUnavailable)
 			return
 		}
@@ -328,7 +336,7 @@ func (s *Server) handleAITurnItem(w http.ResponseWriter, r *http.Request) {
 // TurnHandlers returns the durable-turn handlers available in this server.
 func (s *Server) TurnHandlers() turns.HandlerMap {
 	handlers := turns.HandlerMap{}
-	if s.agentEnabled() {
+	if s.agentReady() {
 		handlers["document_assistant"] = s.runDocumentAssistantTurn
 	}
 	return handlers

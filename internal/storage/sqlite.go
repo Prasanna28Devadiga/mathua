@@ -305,6 +305,8 @@ func authMigrate(db *sql.DB) error {
 		"CREATE UNIQUE INDEX IF NOT EXISTS idx_contributors_email_unique ON contributors(email) WHERE email != ''",
 		"ALTER TABLE diagnostic_sessions ADD COLUMN retry_counts TEXT NOT NULL DEFAULT '{}'",
 		"ALTER TABLE diagnostic_sessions ADD COLUMN retry_total INTEGER NOT NULL DEFAULT 0",
+		"DROP INDEX IF EXISTS idx_learner_memories_key",
+		"CREATE UNIQUE INDEX IF NOT EXISTS idx_learner_memories_key ON learner_memories(student_id, kind, key) WHERE key <> '' AND forgotten = 0",
 	}
 	for _, m := range migrations {
 		if _, err := db.Exec(m); err != nil {
@@ -1963,6 +1965,20 @@ func (s *SQLiteStore) ResetProgress(studentID string) error {
 		args []interface{}
 	}{
 		{"DELETE FROM attempts WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM ai_turn_events WHERE turn_id IN (SELECT id FROM ai_turns WHERE student_id = ?)", []interface{}{studentID}},
+		{"DELETE FROM ai_turn_submissions WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM ai_turns WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM ai_tool_calls WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM ai_history_snapshots WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM ai_model_turns WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM import_commits WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM import_previews WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM playbooks WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM data_exports WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM learner_memory_revisions WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM learner_memories WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM learner_memory_preferences WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM learning_pages WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM answer_submissions WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM study_answer_effects WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM active_sessions WHERE student_id = ?", []interface{}{studentID}},

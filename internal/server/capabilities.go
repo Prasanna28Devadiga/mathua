@@ -149,7 +149,7 @@ func (s *Server) runDocumentAssistantCapability(ctx context.Context, turn *turns
 	if s.aiTurnsPaused() {
 		return newCapabilityError("integrations are paused", errCapabilityPaused)
 	}
-	if !s.agentEnabled() {
+	if !s.agentReady() {
 		return newCapabilityError("the document assistant is not enabled", errCapabilityDisabled)
 	}
 	registry, err := s.capabilityRegistry()

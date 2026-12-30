@@ -104,6 +104,7 @@ func (a pageAccess) CreatePage(ctx context.Context, p pages.Page, at time.Time) 
 	if err != nil {
 		// A concurrent retry with the same idempotency key loses the unique
 		// constraint. Return the stored page when the digest matches.
+		_ = tx.Rollback()
 		if key != "" {
 			if existing, getErr := a.pageByKey(ctx, p.StudentID, key); getErr == nil && existing != nil {
 				if existing.SHA256 == sha {

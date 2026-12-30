@@ -23,6 +23,13 @@ counsel and tax advice.
 | Billing transactions | `billing_transactions` | provider-reported payments, refunds, chargebacks, fees and earnings | retained after account deletion for tax, accounting, dispute handling and financial audit; no automatic deletion job |
 | Product events | `product_events` | first-party product analytics | account delete removes |
 | Session and auth | existing tables | sign-in and security | existing account delete |
+| Durable AI turns and events | `ai_turns`, `ai_turn_submissions`, `ai_turn_events` | idempotent turns, leases, cancellation and public event replay | account delete |
+| Private model history | `ai_model_turns`, `ai_tool_calls`, `ai_history_snapshots` | private model replay and audit evidence | account delete |
+| Import previews and receipts | `import_previews`, `import_commits` | validate uploads before visible records exist and replay commit receipts | preview expiry sweep, account delete |
+| Playbooks | `playbooks` | learner-imported reference playbooks and provenance | delete, account delete |
+| Persistent AI memory | `learner_memory_preferences`, `learner_memories`, `learner_memory_revisions` | opt-in learner context and revisions | forget clears content, purge or account delete |
+| Formatted exports | `data_exports` | short-lived formatted downloads | expiry sweep clears payload, delete, account delete |
+| Interactive pages | `learning_pages` | learner-authored sandboxed HTML | delete, account delete |
 
 ## Implemented controls
 
@@ -111,14 +118,17 @@ automatic job in this build.
 | Contributor record and audit | life of the programme plus 7 years | evidence of a grant and revocation |
 | Product events | 24 months | product reporting, not learner history |
 | Application logs | 30 days | incident response, no document content |
+| Durable AI turns and public events | while the parent turn or account exists | idempotent execution and replay |
 | Private model history | while the parent turn or account exists | private replay and audit evidence, never public |
-| Persistent AI memory | until forgotten, purged, deleted with the account or disabled | learner-controlled context, revisions retained until account deletion |
+| Import previews | previews expire after 24 hours and are swept; committed receipts remain until account deletion | bounded upload previews and idempotent commit evidence |
+| Persistent AI memory | until forgotten, purged, deleted with the account or disabled | learner-controlled context; forgotten revisions have content cleared and revisions remain until account deletion |
 | Formatted exports | payload cleared at 24-hour expiry, row deleted on request or account deletion | short-lived download artifact |
 | Interactive pages and playbooks | until deleted or account deletion | learner-authored workspace artifacts |
 
-No automatic deletion job is enabled. A future job must be idempotent, must not
-delete an active plan, and must write an audit outcome. A failed run must not
-delete partial data.
+The server janitor sweeps expired formatted exports and import previews. No
+automatic job deletes documents, course maps or other learner data. A future
+deletion job must be idempotent, must not delete an active plan and must write
+an audit outcome. A failed run must not delete partial data.
 
 ## Open policy questions
 

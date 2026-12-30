@@ -287,6 +287,9 @@ func (a importAccess) CommitCourseImport(studentID, previewID, idempotencyKey st
 		payload.Map.DailyMinutes = 30
 	}
 
+	if payload.Document.StudentID != studentID || payload.Map.StudentID != studentID {
+		return nil, false, imports.ErrInvalid
+	}
 	existingMap, err := importMapByDocument(ctx, tx, a.rebind, payload.Document.ID)
 	if err != nil {
 		return nil, false, err
@@ -301,15 +304,45 @@ func (a importAccess) CommitCourseImport(studentID, previewID, idempotencyKey st
 	if original == nil {
 		original = []byte{}
 	}
-	if _, err := tx.ExecContext(ctx, a.rebind(`
-		INSERT INTO course_documents
-			(id, student_id, filename, content_type, size_bytes, sha256, page_count, status, error, original, extracted_json, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`), payload.Document.ID, payload.Document.StudentID, payload.Document.Filename, payload.Document.ContentType,
-		payload.Document.SizeBytes, payload.Document.SHA256, payload.Document.PageCount, payload.Document.Status,
-		payload.Document.Error, original, payload.Document.ExtractedJSON,
-		payload.Document.CreatedAt.UnixNano(), payload.Document.UpdatedAt.UnixNano()); err != nil {
-		return nil, false, fmt.Errorf("import commit: document: %w", err)
+	var existingOwner string
+	docQuery := "SELECT student_id FROM course_documents WHERE id = ?"
+	if a.postgres {
+		docQuery += " FOR UPDATE"
+	}
+	docErr := tx.QueryRowContext(ctx, a.rebind(docQuery), payload.Document.ID).Scan(&existingOwner)
+	switch {
+	case errors.Is(docErr, sql.ErrNoRows):
+		if _, err := tx.ExecContext(ctx, a.rebind(`
+			INSERT INTO course_documents
+				(id, student_id, filename, content_type, size_bytes, sha256, page_count, status, error, original, extracted_json, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		`), payload.Document.ID, payload.Document.StudentID, payload.Document.Filename, payload.Document.ContentType,
+			payload.Document.SizeBytes, payload.Document.SHA256, payload.Document.PageCount, payload.Document.Status,
+			payload.Document.Error, original, payload.Document.ExtractedJSON,
+			payload.Document.CreatedAt.UnixNano(), payload.Document.UpdatedAt.UnixNano()); err != nil {
+			if isUniqueViolation(err) {
+				return nil, false, imports.ErrConflict
+			}
+			return nil, false, fmt.Errorf("import commit: document: %w", err)
+		}
+	case docErr != nil:
+		return nil, false, fmt.Errorf("import commit: document check: %w", docErr)
+	default:
+		if existingOwner != studentID {
+			return nil, false, imports.ErrConflict
+		}
+		// Deleting a map keeps its source document. Re-importing that document
+		// replaces the un-mapped document row in the same transaction instead of
+		// failing on the primary key.
+		if _, err := tx.ExecContext(ctx, a.rebind(`
+			UPDATE course_documents SET filename = ?, content_type = ?, size_bytes = ?, sha256 = ?,
+				page_count = ?, status = ?, error = ?, original = ?, extracted_json = ?, created_at = ?, updated_at = ?
+			WHERE id = ? AND student_id = ?
+		`), payload.Document.Filename, payload.Document.ContentType, payload.Document.SizeBytes, payload.Document.SHA256,
+			payload.Document.PageCount, payload.Document.Status, payload.Document.Error, original, payload.Document.ExtractedJSON,
+			payload.Document.CreatedAt.UnixNano(), payload.Document.UpdatedAt.UnixNano(), payload.Document.ID, studentID); err != nil {
+			return nil, false, fmt.Errorf("import commit: document update: %w", err)
+		}
 	}
 	if _, err := tx.ExecContext(ctx, a.rebind(`
 		INSERT INTO course_maps (id, student_id, document_id, meta_json, daily_minutes, status, created_at, updated_at, confirmed_at)
@@ -317,6 +350,9 @@ func (a importAccess) CommitCourseImport(studentID, previewID, idempotencyKey st
 	`), payload.Map.ID, payload.Map.StudentID, payload.Map.DocumentID, payload.Map.MetaJSON,
 		payload.Map.DailyMinutes, payload.Map.Status, payload.Map.CreatedAt.UnixNano(), payload.Map.UpdatedAt.UnixNano(),
 		nullableTime(payload.Map.ConfirmedAt)); err != nil {
+		if isUniqueViolation(err) {
+			return nil, false, imports.ErrConflict
+		}
 		return nil, false, fmt.Errorf("import commit: map: %w", err)
 	}
 	topics := make([]CourseTopicRecord, 0, len(payload.Topics))
@@ -348,6 +384,9 @@ func (a importAccess) CommitCourseImport(studentID, previewID, idempotencyKey st
 		})
 	}
 	if err := insertTopics(tx, a.rebind, topics); err != nil {
+		if isUniqueViolation(err) {
+			return nil, false, imports.ErrConflict
+		}
 		return nil, false, fmt.Errorf("import commit: %w", err)
 	}
 	resultJSON, err := json.Marshal(imports.CourseCommitResult{
@@ -367,6 +406,9 @@ func (a importAccess) CommitCourseImport(studentID, previewID, idempotencyKey st
 		INSERT INTO import_commits (id, student_id, preview_id, kind, idempotency_key, result_json, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?)
 	`), commitID, studentID, preview.ID, preview.Kind, key, string(resultJSON), now.UnixNano()); err != nil {
+		if isUniqueViolation(err) {
+			return nil, false, imports.ErrConflict
+		}
 		return nil, false, fmt.Errorf("import commit: receipt: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, a.rebind(

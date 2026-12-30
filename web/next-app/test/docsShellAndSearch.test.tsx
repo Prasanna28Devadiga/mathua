@@ -34,7 +34,7 @@ describe('Docs 3-column shell, overview and Cmd+K search', () => {
   it('computes previous and next pagination across docs in reading order', () => {
     const meta = getDocNavMeta('/docs/connections')
     expect(meta.prev?.href).toBe('/docs/math-input')
-    expect(meta.next?.href).toBe('/docs/architecture')
+    expect(meta.next?.href).toBe('/docs/study-tools')
   })
 
   it('searches across titles, section headings and body excerpts', () => {
@@ -52,6 +52,9 @@ describe('Docs 3-column shell, overview and Cmd+K search', () => {
 
     const deepseek = searchDocs('DeepSeek')
     expect(deepseek.some((r) => r.href === '/docs/connections#byok')).toBe(true)
+
+    const playbook = searchDocs('playbook')
+    expect(playbook.some((r) => r.href.startsWith('/docs/study-tools'))).toBe(true)
   })
 
   it('opens the global search modal via Cmd+K, filters results and navigates on Enter', () => {

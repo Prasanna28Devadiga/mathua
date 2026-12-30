@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 const (
@@ -113,6 +114,9 @@ func ParseSkillMD(data []byte) (Parsed, error) {
 	if len(data) == 0 {
 		return Parsed{}, fmt.Errorf("%w: SKILL.md is empty", ErrInvalidFrontmatter)
 	}
+	if !utf8.Valid(data) {
+		return Parsed{}, fmt.Errorf("%w: SKILL.md must be UTF-8 text", ErrInvalidFrontmatter)
+	}
 	if len(data) > MaxFileBytes {
 		return Parsed{}, fmt.Errorf("%w: SKILL.md exceeds %d bytes", ErrTooLarge, MaxFileBytes)
 	}
@@ -188,9 +192,6 @@ func ParseSkillMD(data []byte) (Parsed, error) {
 	}
 	if p.Slug == "" {
 		return Parsed{}, fmt.Errorf("%w: slug is invalid", ErrInvalidFrontmatter)
-	}
-	if len(stripped) > 0 || len(ignored) > 0 {
-		// The normalized frontmatter never carries activation or unknown keys.
 	}
 	normalized := map[string]any{
 		"name":        p.Name,
@@ -282,6 +283,9 @@ func parseFrontmatter(raw string) (map[string]string, []string, []string, error)
 			}
 			value = unquoted
 		}
+		if !utf8.ValidString(value) || strings.ContainsRune(value, 0) {
+			return nil, nil, nil, fmt.Errorf("%w: value must be UTF-8 text without NUL", ErrInvalidFrontmatter)
+		}
 		if isAlwaysOn(key, value) {
 			stripped = append(stripped, key+"="+value)
 			continue
@@ -302,7 +306,7 @@ func unquoteYAML(value string) (string, error) {
 			return "", fmt.Errorf("%w: unterminated quote", ErrInvalidFrontmatter)
 		}
 		decoded, err := strconv.Unquote(value)
-		if err != nil {
+		if err != nil || !utf8.ValidString(decoded) || strings.ContainsRune(decoded, 0) {
 			return "", fmt.Errorf("%w: invalid quoted value", ErrInvalidFrontmatter)
 		}
 		return decoded, nil
@@ -311,7 +315,11 @@ func unquoteYAML(value string) (string, error) {
 		return "", fmt.Errorf("%w: unterminated quote", ErrInvalidFrontmatter)
 	}
 	inner := value[1 : len(value)-1]
-	return strings.ReplaceAll(inner, "''", "'"), nil
+	decoded := strings.ReplaceAll(inner, "''", "'")
+	if !utf8.ValidString(decoded) || strings.ContainsRune(decoded, 0) {
+		return "", fmt.Errorf("%w: invalid quoted value", ErrInvalidFrontmatter)
+	}
+	return decoded, nil
 }
 
 func isAlwaysOn(key, value string) bool {
@@ -465,7 +473,8 @@ func importZip(source string, data []byte, checksum string, now time.Time) (Pars
 			}
 		}
 		mode := f.Mode()
-		if mode&os.ModeSymlink != 0 {
+		external := os.FileMode(f.ExternalAttrs >> 16)
+		if mode&os.ModeSymlink != 0 || external&os.ModeSymlink != 0 {
 			return Parsed{}, fmt.Errorf("%w: symlink entry %q", ErrSymlink, clean)
 		}
 		if isDir {
@@ -509,6 +518,16 @@ func importZip(source string, data []byte, checksum string, now time.Time) (Pars
 		}
 		if len(content) > MaxFileBytes {
 			return Parsed{}, fmt.Errorf("%w: entry %q exceeds %d bytes", ErrTooLarge, clean, MaxFileBytes)
+		}
+		if uint64(len(content)) != f.UncompressedSize64 {
+			return Parsed{}, fmt.Errorf("%w: entry %q size mismatch", ErrInvalidArchive, clean)
+		}
+		if len(content) > 64<<10 && f.CompressedSize64 > 0 &&
+			uint64(len(content))/f.CompressedSize64 > MaxCompressionRatio {
+			return Parsed{}, fmt.Errorf("%w: entry %q has an implausible ratio", ErrArchiveBomb, clean)
+		}
+		if !utf8.Valid(content) || bytes.IndexByte(content, 0) >= 0 {
+			return Parsed{}, fmt.Errorf("%w: entry %q must be UTF-8 text", ErrUnsupportedEntry, clean)
 		}
 		total += int64(len(content))
 		if total > MaxTotalBytes {

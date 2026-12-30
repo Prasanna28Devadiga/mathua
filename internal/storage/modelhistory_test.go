@@ -117,3 +117,35 @@ func TestModelHistorySQLite(t *testing.T) {
 		t.Fatalf("snapshots left after delete = %d, want 0", left)
 	}
 }
+
+func TestModelHistoryPostgres(t *testing.T) {
+	store := newPostgresStore(t)
+	student, err := store.CreateStudent("Postgres History Learner")
+	if err != nil {
+		t.Fatalf("CreateStudent: %v", err)
+	}
+	ctx := context.Background()
+	history := store.ModelHistory()
+	now := time.Now().UTC().Add(time.Minute)
+	turn, err := history.Record(ctx, modelhistory.Record{
+		StudentID:    student.ID,
+		TurnID:       "trn_pg",
+		Capability:   "document_assistant",
+		Provider:     "groq",
+		Model:        "model",
+		RequestJSON:  json.RawMessage(`{"private":true}`),
+		ResponseJSON: json.RawMessage(`{"text":"private"}`),
+	}, now)
+	if err != nil || turn.ID == "" {
+		t.Fatalf("Record: %+v, %v", turn, err)
+	}
+	if got, err := history.ListTurns(ctx, student.ID, "trn_pg", 0); err != nil || len(got) != 1 {
+		t.Fatalf("ListTurns = %+v, %v", got, err)
+	}
+	if err := store.DeleteAccount(student.ID); err != nil {
+		t.Fatalf("DeleteAccount: %v", err)
+	}
+	if got, err := history.ListTurns(ctx, student.ID, "trn_pg", 0); err != nil || len(got) != 0 {
+		t.Fatalf("cascade left history: %+v, %v", got, err)
+	}
+}

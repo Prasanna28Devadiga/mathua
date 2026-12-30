@@ -192,6 +192,7 @@ func (s *Server) handlePageItem(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Content-Security-Policy", pages.OuterCSP)
+		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.WriteHeader(http.StatusOK)
@@ -217,15 +218,34 @@ func (s *Server) handlePageItem(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"page": pageToView(p, true)})
 	case http.MethodPut, http.MethodPatch:
 		var req struct {
-			Title       string `json:"title"`
-			Description string `json:"description"`
-			HTML        string `json:"html"`
+			Title       *string `json:"title"`
+			Description *string `json:"description"`
+			HTML        *string `json:"html"`
 		}
 		if err := decodePageJSON(w, r, &req); err != nil {
 			pageStoreError(w, err, "decode")
 			return
 		}
-		p, err := store.UpdatePage(r.Context(), studentID, id, req.Title, req.Description, req.HTML, time.Now().UTC())
+		current, err := store.GetPage(r.Context(), studentID, id)
+		if err != nil {
+			pageStoreError(w, err, "get")
+			return
+		}
+		if current == nil {
+			writeError(w, "page not found", http.StatusNotFound)
+			return
+		}
+		title, description, markup := current.Title, current.Description, current.HTML
+		if req.Title != nil {
+			title = *req.Title
+		}
+		if req.Description != nil {
+			description = *req.Description
+		}
+		if req.HTML != nil {
+			markup = *req.HTML
+		}
+		p, err := store.UpdatePage(r.Context(), studentID, id, title, description, markup, time.Now().UTC())
 		if err != nil {
 			pageStoreError(w, err, "update")
 			return

@@ -188,6 +188,9 @@ func (s *Server) importPlaybook(w http.ResponseWriter, r *http.Request, studentI
 	}
 	if key == "" {
 		key = parsed.Checksum
+		if workspace != "" {
+			key = playbooks.Checksum([]byte(parsed.Checksum + "\x00" + workspace))
+		}
 	}
 	validKey, err := imports.ValidateIdempotencyKey(key)
 	if err != nil {

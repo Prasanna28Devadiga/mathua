@@ -140,6 +140,14 @@ RULES: dict[str, tuple[str, ...]] = {
         "internal/turns",
         "internal/jobs",
     ),
+    "internal/ai": (
+        "internal/server",
+        "internal/storage",
+        "internal/engine",
+        "internal/agent",
+        "internal/turns",
+        "internal/jobs",
+    ),
 }
 
 
@@ -147,7 +155,13 @@ def go_imports() -> tuple[dict[str, list[str]], str | None]:
     """Return package directory -> sorted internal imports."""
     try:
         result = subprocess.run(
-            ["go", "list", "-f", "{{.Dir}}|{{join .Imports \",\"}}", "./..."],
+            [
+                "go",
+                "list",
+                "-f",
+                "{{.Dir}}|{{join .Imports \",\"}}|{{join .TestImports \",\"}}|{{join .XTestImports \",\"}}",
+                "./...",
+            ],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -160,24 +174,33 @@ def go_imports() -> tuple[dict[str, list[str]], str | None]:
 
     imports: dict[str, list[str]] = {}
     for line in result.stdout.splitlines():
-        directory, _, joined = line.partition("|")
+        parts = line.split("|")
+        if len(parts) < 2:
+            continue
+        directory = parts[0]
         try:
             rel = Path(directory).resolve().relative_to(ROOT.resolve()).as_posix()
         except ValueError:
             continue
-        found: list[str] = []
-        if joined:
+        found: set[str] = set()
+        for joined in parts[1:]:
+            if not joined:
+                continue
             for path in joined.split(","):
                 if path.startswith(MODULE):
-                    found.append(path[len(MODULE) :])
-        imports[rel] = sorted(set(found))
+                    found.add(path[len(MODULE) :])
+        imports[rel] = sorted(found)
     return imports, None
 
 
 def violations(imports: dict[str, list[str]]) -> list[str]:
     found: list[str] = []
-    for package, forbidden in RULES.items():
-        for imported in imports.get(package, []):
+    for package, imported_list in imports.items():
+        forbidden: set[str] = set()
+        for rule, blocked in RULES.items():
+            if package == rule or package.startswith(rule + "/"):
+                forbidden.update(blocked)
+        for imported in imported_list:
             if any(imported == prefix or imported.startswith(prefix + "/") for prefix in forbidden):
                 found.append(f"{package} -> {imported}")
     return sorted(set(found))
@@ -205,6 +228,11 @@ def main() -> int:
         action="store_true",
         help="record the current violations in scripts/architecture_baseline.json",
     )
+    parser.add_argument(
+        "--allow-growth",
+        action="store_true",
+        help="permit --write-baseline to add new violations after explicit review",
+    )
     args = parser.parse_args()
 
     imports, error = go_imports()
@@ -214,6 +242,19 @@ def main() -> int:
 
     current = set(violations(imports))
     if args.write_baseline:
+        existing: set[str] = set()
+        if BASELINE.exists():
+            try:
+                existing = read_baseline()
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                print(f"FAIL: cannot read {BASELINE.relative_to(ROOT)}: {exc}")
+                return 1
+        growth = sorted(current - existing)
+        if growth and not args.allow_growth:
+            print("FAIL: refusing to grow the architecture baseline without --allow-growth:")
+            for entry in growth:
+                print(f"  {entry}")
+            return 1
         write_baseline(current)
         print(f"wrote {len(current)} architecture baseline entries")
         return 0

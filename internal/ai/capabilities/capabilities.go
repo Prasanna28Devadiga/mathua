@@ -83,6 +83,7 @@ func NewRegistry(caps ...Capability) (*Registry, error) {
 		if _, exists := registry.entries[capability.Manifest.Name]; exists {
 			return nil, fmt.Errorf("%w: %s", ErrDuplicate, capability.Manifest.Name)
 		}
+		capability.Manifest = cloneManifest(capability.Manifest)
 		registry.entries[capability.Manifest.Name] = capability
 	}
 	return registry, nil
@@ -125,10 +126,7 @@ func (r *Registry) Definitions() []Manifest {
 	}
 	out := make([]Manifest, 0, len(r.entries))
 	for _, capability := range r.entries {
-		manifest := capability.Manifest
-		manifest.Stages = append([]string(nil), manifest.Stages...)
-		manifest.Tools = append([]string(nil), manifest.Tools...)
-		out = append(out, manifest)
+		out = append(out, cloneManifest(capability.Manifest))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
@@ -143,7 +141,38 @@ func (r *Registry) Manifest(name string) (Manifest, bool) {
 	if !ok {
 		return Manifest{}, false
 	}
-	return capability.Manifest, true
+	return cloneManifest(capability.Manifest), true
+}
+
+func cloneManifest(manifest Manifest) Manifest {
+	out := manifest
+	out.Stages = append([]string(nil), manifest.Stages...)
+	out.Tools = append([]string(nil), manifest.Tools...)
+	if manifest.RequestSchema != nil {
+		out.RequestSchema = cloneJSONValue(manifest.RequestSchema).(map[string]any)
+	}
+	return out
+}
+
+func cloneJSONValue(value any) any {
+	switch nested := value.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(nested))
+		for key, item := range nested {
+			out[key] = cloneJSONValue(item)
+		}
+		return out
+	case []string:
+		return append([]string(nil), nested...)
+	case []any:
+		out := make([]any, len(nested))
+		for i, item := range nested {
+			out[i] = cloneJSONValue(item)
+		}
+		return out
+	default:
+		return value
+	}
 }
 
 // Run validates the request for one capability and executes its handler.
@@ -232,8 +261,7 @@ func NewPipeline(manifest Manifest, steps map[string]StageFunc, finish func(cont
 		}
 	}
 	// Copy slices and map so a caller cannot change the manifest after startup.
-	manifest.Stages = append([]string(nil), manifest.Stages...)
-	manifest.Tools = append([]string(nil), manifest.Tools...)
+	manifest = cloneManifest(manifest)
 	stepCopy := make(map[string]StageFunc, len(steps))
 	for stage, step := range steps {
 		stepCopy[stage] = step
@@ -254,7 +282,7 @@ func NewPipeline(manifest Manifest, steps map[string]StageFunc, finish func(cont
 				if err != nil {
 					return Result{}, fmt.Errorf("%w: %s: %w", ErrStageFailed, stage, err)
 				}
-				if len(next) == 0 || len(next) > MaxRequestBytes || !json.Valid(next) {
+				if len(next) == 0 || len(next) > MaxResultBytes || !json.Valid(next) {
 					return Result{}, fmt.Errorf("%w: %s returned an invalid stage payload", ErrStageFailed, stage)
 				}
 				current = next

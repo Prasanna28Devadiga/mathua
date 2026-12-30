@@ -868,9 +868,11 @@ func main() {
 		}
 	}
 	var turnsStore turns.Store
-	if adapter, ok := repo.(interface{ Turns() turns.Store }); ok {
-		turnsStore = adapter.Turns()
-		opts = append(opts, server.WithTurns(turnsStore))
+	if documentsEnabled && !jobsDisabled {
+		if adapter, ok := repo.(interface{ Turns() turns.Store }); ok {
+			turnsStore = adapter.Turns()
+			opts = append(opts, server.WithTurns(turnsStore))
+		}
 	}
 	if adapter, ok := repo.(interface{ ModelHistory() modelhistory.Store }); ok {
 		opts = append(opts, server.WithModelHistory(adapter.ModelHistory()))

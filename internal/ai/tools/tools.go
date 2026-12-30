@@ -200,7 +200,7 @@ func NewRegistry(items ...Tool) (*Registry, error) {
 				return nil, fmt.Errorf("%w: %s raw schema must be an object", ErrInvalidTool, definition.Name)
 			}
 		}
-		r.entries[definition.Name] = registryEntry{definition: definition, handler: item.Run}
+		r.entries[definition.Name] = registryEntry{definition: cloneDefinition(definition), handler: item.Run}
 	}
 	return r, nil
 }
@@ -315,31 +315,88 @@ func (d Definition) PublicArguments(args map[string]any) map[string]any {
 
 func publicValue(parameter Parameter, value any) any {
 	if parameter.Type == "object" {
-		if nested, ok := value.(map[string]any); ok {
-			cleaned := make(map[string]any, len(nested))
-			for key, item := range nested {
-				if sensitiveKey(key) {
-					continue
-				}
-				cleaned[key] = item
-			}
-			return cleaned
-		}
+		return publicAny(value)
 	}
 	if parameter.Type == "array" {
 		if items, ok := toSlice(value); ok {
 			out := make([]any, 0, len(items))
 			for _, item := range items {
 				if parameter.Items != nil {
-					out = append(out, publicValue(Parameter{Type: stringValue(parameter.Items["type"]), Items: nestedItems(parameter.Items)}, item))
+					out = append(out, publicValue(parameterFromSchema(parameter.Items, parameter.Name), item))
 				} else {
-					out = append(out, item)
+					out = append(out, publicAny(item))
 				}
 			}
 			return out
 		}
 	}
-	return value
+	return publicAny(value)
+}
+
+func publicAny(value any) any {
+	switch nested := value.(type) {
+	case map[string]any:
+		cleaned := make(map[string]any, len(nested))
+		for key, item := range nested {
+			if sensitiveKey(key) {
+				continue
+			}
+			cleaned[key] = publicAny(item)
+		}
+		return cleaned
+	case []any:
+		out := make([]any, 0, len(nested))
+		for _, item := range nested {
+			out = append(out, publicAny(item))
+		}
+		return out
+	default:
+		return value
+	}
+}
+
+func parameterFromSchema(schema map[string]any, name string) Parameter {
+	parameter := Parameter{Name: name, Type: stringValue(schema["type"])}
+	if nullable, ok := schema["nullable"].(bool); ok {
+		parameter.Nullable = nullable
+	}
+	if enum, ok := schema["enum"].([]any); ok {
+		parameter.Enum = append([]any(nil), enum...)
+	}
+	if value, ok := asFloat(schema["minimum"]); ok {
+		parameter.Minimum = &value
+	}
+	if value, ok := asFloat(schema["maximum"]); ok {
+		parameter.Maximum = &value
+	}
+	if value, ok := asInt(schema["minLength"]); ok {
+		parameter.MinLength = &value
+	}
+	if value, ok := asInt(schema["maxLength"]); ok {
+		parameter.MaxLength = &value
+	}
+	if value, ok := asInt(schema["minItems"]); ok {
+		parameter.MinItems = &value
+	}
+	if value, ok := asInt(schema["maxItems"]); ok {
+		parameter.MaxItems = &value
+	}
+	if items, ok := schema["items"].(map[string]any); ok {
+		parameter.Items = cloneMap(items)
+	}
+	return parameter
+}
+
+func asFloat(value any) (float64, bool) {
+	return toFloat(value)
+}
+
+func asInt(value any) (int, bool) {
+	number, ok := toFloat(value)
+	if !ok || math.Trunc(number) != number {
+		return 0, false
+	}
+	return int(number), true
 }
 
 func nestedItems(schema map[string]any) map[string]any {
@@ -367,12 +424,16 @@ func validateArgs(definition Definition, args map[string]any) error {
 		return fmt.Errorf("%w: too many arguments", ErrInvalidArgs)
 	}
 	if len(definition.Parameters) == 0 {
+		if len(definition.RawSchema) == 0 {
+			if len(args) > 0 {
+				return fmt.Errorf("%w: this tool takes no arguments", ErrInvalidArgs)
+			}
+			return nil
+		}
 		// A raw schema is used for test stubs and externally supplied schemas;
 		// still cap the number of arguments and require an object shape.
-		if len(definition.RawSchema) > 0 {
-			if additional, ok := definition.RawSchema["additionalProperties"].(bool); ok && !additional && len(args) > 0 {
-				return fmt.Errorf("%w: unknown argument", ErrInvalidArgs)
-			}
+		if additional, ok := definition.RawSchema["additionalProperties"].(bool); ok && !additional && len(args) > 0 {
+			return fmt.Errorf("%w: unknown argument", ErrInvalidArgs)
 		}
 		return nil
 	}
@@ -400,21 +461,14 @@ func validateArgs(definition Definition, args map[string]any) error {
 			if parameter.Required {
 				return fmt.Errorf("%w: %s is required", ErrInvalidArgs, parameter.Name)
 			}
-			continue
+			return fmt.Errorf("%w: %s must not be null", ErrInvalidArgs, parameter.Name)
 		}
 		if err := validateValue(parameter, value); err != nil {
 			return err
 		}
-		if parameter.Type == "object" {
-			if err := validateNestedSecrets(parameter, value); err != nil {
-				return err
-			}
-		}
 	}
 	return nil
 }
-
-func validateNestedSecrets(_ Parameter, _ any) error { return nil }
 
 func validateValue(parameter Parameter, value any) error {
 	switch parameter.Type {
@@ -460,10 +514,16 @@ func validateValue(parameter Parameter, value any) error {
 			return fmt.Errorf("%w: %s has too many items", ErrInvalidArgs, parameter.Name)
 		}
 		if parameter.Items != nil {
-			itemType := stringValue(parameter.Items["type"])
-			if itemType != "" {
+			itemParameter := parameterFromSchema(parameter.Items, parameter.Name)
+			if itemParameter.Type != "" {
 				for _, item := range items {
-					if err := validateValue(Parameter{Name: parameter.Name, Type: itemType, Minimum: parameter.Minimum, Maximum: parameter.Maximum}, item); err != nil {
+					if item == nil {
+						if itemParameter.Nullable {
+							continue
+						}
+						return fmt.Errorf("%w: %s contains null", ErrInvalidArgs, parameter.Name)
+					}
+					if err := validateValue(itemParameter, item); err != nil {
 						return err
 					}
 				}
@@ -562,24 +622,81 @@ func stringValue(value any) string {
 
 func cloneDefinition(definition Definition) Definition {
 	out := definition
-	out.Parameters = append([]Parameter(nil), definition.Parameters...)
+	out.Parameters = cloneParameters(definition.Parameters)
 	if definition.RawSchema != nil {
 		out.RawSchema = cloneMap(definition.RawSchema)
 	}
 	return out
 }
 
+func cloneParameters(parameters []Parameter) []Parameter {
+	out := make([]Parameter, len(parameters))
+	for i, parameter := range parameters {
+		out[i] = cloneParameter(parameter)
+	}
+	return out
+}
+
+func cloneParameter(parameter Parameter) Parameter {
+	out := parameter
+	if len(parameter.Enum) > 0 {
+		out.Enum = make([]any, len(parameter.Enum))
+		for i, value := range parameter.Enum {
+			out.Enum[i] = cloneAny(value)
+		}
+	}
+	if parameter.Default != nil {
+		out.Default = cloneAny(parameter.Default)
+	}
+	if parameter.Minimum != nil {
+		value := *parameter.Minimum
+		out.Minimum = &value
+	}
+	if parameter.Maximum != nil {
+		value := *parameter.Maximum
+		out.Maximum = &value
+	}
+	if parameter.MinLength != nil {
+		value := *parameter.MinLength
+		out.MinLength = &value
+	}
+	if parameter.MaxLength != nil {
+		value := *parameter.MaxLength
+		out.MaxLength = &value
+	}
+	if parameter.MinItems != nil {
+		value := *parameter.MinItems
+		out.MinItems = &value
+	}
+	if parameter.MaxItems != nil {
+		value := *parameter.MaxItems
+		out.MaxItems = &value
+	}
+	if parameter.Items != nil {
+		out.Items = cloneMap(parameter.Items)
+	}
+	return out
+}
+
+func cloneAny(value any) any {
+	switch nested := value.(type) {
+	case map[string]any:
+		return cloneMap(nested)
+	case []any:
+		out := make([]any, len(nested))
+		for i, item := range nested {
+			out[i] = cloneAny(item)
+		}
+		return out
+	default:
+		return value
+	}
+}
+
 func cloneMap(source map[string]any) map[string]any {
 	out := make(map[string]any, len(source))
 	for key, value := range source {
-		switch nested := value.(type) {
-		case map[string]any:
-			out[key] = cloneMap(nested)
-		case []any:
-			out[key] = append([]any(nil), nested...)
-		default:
-			out[key] = value
-		}
+		out[key] = cloneAny(value)
 	}
 	return out
 }

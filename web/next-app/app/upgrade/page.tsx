@@ -42,6 +42,7 @@ const FREE_FEATURES = [
   'Diagnostic, practice and mastery progression',
   'XP, streaks, review scheduling and history',
   'The existing learning loop, without a time limit',
+  'Optional API study tools: playbooks, opt-in memory, sandboxed pages and raw privacy export',
 ]
 
 const PLUS_FEATURES = [
@@ -69,6 +70,11 @@ const PLUS_FEATURES = [
     title: 'Bring Your Own AI & MCP',
     body: 'Connect your own API key or local runtime (Ollama, LM Studio or vLLM) across 31 supported providers with per-task routing. Connect ChatGPT, Claude, Cursor and VS Code read-only to your Mathua study plan via MCP.',
     href: '/settings',
+  },
+  {
+    title: 'Study reports & transcript exports',
+    body: 'Create a formatted JSON study report or a course and progress transcript CSV asynchronously. Downloads are authenticated, expire after 24 hours and never include credentials or private model history. The raw privacy export stays free.',
+    href: '/docs/study-tools',
   },
 ]
 
@@ -231,9 +237,9 @@ export default function UpgradePage() {
         <SectionHeader label="Mathua Plus" title="Your syllabus, turned into a plan" />
         <p className="max-w-3xl font-mono text-[12px] leading-6 text-mathua-secondary">
           Extra learning tools built on top of the free Mathua curriculum: Course Mapper for syllabi
-          and textbooks, Socratic Tutor and Reasoning Lab, exam readiness, cited Document Q&amp;A
-          and Bring Your Own AI / MCP integrations. One base price in US dollars (Paddle converts
-          to your local currency and handles tax at checkout).
+          and textbooks, Socratic Tutor and Reasoning Lab, exam readiness, cited Document Q&amp;A,
+          formatted study reports and CSV exports and Bring Your Own AI / MCP integrations. One base
+          price in US dollars (Paddle converts to your local currency and handles tax at checkout).
         </p>
 
         {error ? (
@@ -255,8 +261,8 @@ export default function UpgradePage() {
                   : isContributor
                     ? 'Your approved contributor record grants every Mathua Plus capability. There is no subscription and no charge.'
                     : isAdminGrant
-                      ? 'Your account has complimentary Mathua Plus access across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A and AI integrations. There is no subscription and no charge.'
-                      : 'Your Mathua Plus access is active across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A and AI integrations.'}
+                      ? 'Your account has complimentary Mathua Plus access across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A, formatted study exports and AI integrations. There is no subscription and no charge.'
+                      : 'Your Mathua Plus access is active across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A, formatted study exports and AI integrations.'}
             </p>
             <dl className="mt-4 grid gap-3 font-mono text-[11px] text-mathua-secondary sm:grid-cols-2">
               <div>

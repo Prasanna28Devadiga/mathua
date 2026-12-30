@@ -126,6 +126,13 @@ export const DOCS_NAV_GROUPS: DocsNavGroup[] = [
           'study brief',
         ],
       },
+      {
+        href: '/docs/study-tools',
+        slug: 'study-tools',
+        title: 'Study tools',
+        description: 'Durable AI turns, playbooks, opt-in memory, sandboxed pages and study exports.',
+        keywords: ['playbook', 'skill', 'memory', 'exports', 'pages', 'turns', 'ai', 'sandbox', 'privacy', 'transcript'],
+      },
     ],
   },
   {

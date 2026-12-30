@@ -77,6 +77,11 @@ const DOCS = [
     description: 'Every third-party library, content source and font Mathua ships, with its license.',
   },
   {
+    slug: 'study-tools',
+    source: 'docs/study-tools.md',
+    description: 'Optional study tools: durable AI turns, playbooks, persistent memory, sandboxed pages and exports.',
+  },
+  {
     slug: 'reasoning-lab',
     source: 'docs/reasoning-lab.md',
     description: 'Original assumption, counterexample, proof-order and Lean 4 formal-proof drills across every corpus domain.',

@@ -74,11 +74,17 @@ func (s *Server) agentRunner(model agent.Completer) (*agent.Runner, error) {
 	return agent.NewRunner(registry, model)
 }
 
-// agentEnabled reports whether the ask surface can answer. It needs the AI chain
-// and both document services; the kill switch is checked per request so a
-// deployment can pause the agent without a restart.
+// agentReady reports whether the document services needed by the assistant are
+// present. Provider availability is resolved per learner so BYOK-only
+// deployments can use the assistant without a server-wide AI chain.
+func (s *Server) agentReady() bool {
+	return s.documents != nil && s.extractions != nil
+}
+
+// agentEnabled reports whether the shared provider chain and document services
+// can serve the agent. The kill switch is checked per request.
 func (s *Server) agentEnabled() bool {
-	return s.aiChain != nil && s.aiChain.Enabled() && s.documents != nil && s.extractions != nil
+	return s.aiChain != nil && s.aiChain.Enabled() && s.agentReady()
 }
 
 // handleAgentAsk answers one question over the learner's own documents. The
@@ -87,7 +93,7 @@ func (s *Server) agentEnabled() bool {
 func (s *Server) handleAgentAsk(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("Pragma", "no-cache")
-	if s.documents == nil || s.extractions == nil {
+	if !s.agentReady() {
 		writeError(w, "the document assistant is not enabled", http.StatusServiceUnavailable)
 		return
 	}
@@ -95,7 +101,7 @@ func (s *Server) handleAgentAsk(w http.ResponseWriter, r *http.Request) {
 		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	if paused, err := s.killSwitch.Engaged(); err != nil || paused {
+	if s.aiTurnsPaused() {
 		// Fail closed: an unreadable kill switch file pauses the agent rather
 		// than leaving it answering.
 		writeError(w, "integrations are paused", http.StatusServiceUnavailable)

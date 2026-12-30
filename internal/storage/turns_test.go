@@ -459,3 +459,36 @@ func TestTurnsWorkerLeaseLossSQLite(t *testing.T) {
 		t.Fatalf("events after lease loss = %+v", events)
 	}
 }
+
+func TestTurnsPostgresClaimAndReplay(t *testing.T) {
+	store := newPostgresStore(t)
+	student, err := store.CreateStudent("Postgres Turn Learner")
+	if err != nil {
+		t.Fatalf("CreateStudent: %v", err)
+	}
+	ctx := context.Background()
+	ts := store.Turns()
+	now := time.Now().UTC().Add(time.Minute)
+	turn, _, err := ts.CreateTurn(ctx, turns.CreateRequest{
+		StudentID:   student.ID,
+		Capability:  "document_assistant",
+		RequestJSON: []byte(`{"question":"postgres turn"}`),
+	}, now)
+	if err != nil {
+		t.Fatalf("CreateTurn: %v", err)
+	}
+	claimed, err := ts.ClaimTurn(ctx, "pg-worker", now, time.Minute)
+	if err != nil || claimed.ID != turn.ID || claimed.Status != turns.StatusRunning {
+		t.Fatalf("ClaimTurn = %+v, %v", claimed, err)
+	}
+	if _, err := ts.AppendEvent(ctx, turn.ID, "pg-worker", claimed.FencingToken, turns.EventContent, []byte(`{"text":"working"}`), now); err != nil {
+		t.Fatalf("AppendEvent: %v", err)
+	}
+	if _, err := ts.FinishTurn(ctx, turn.ID, "pg-worker", claimed.FencingToken, turns.StatusCompleted, "", `{"tokens":1}`, now); err != nil {
+		t.Fatalf("FinishTurn: %v", err)
+	}
+	events, err := ts.ListEvents(ctx, student.ID, turn.ID, 0, 0)
+	if err != nil || len(events) != 2 || events[0].Kind != turns.EventContent || events[1].Kind != turns.EventTurnFinished {
+		t.Fatalf("ListEvents = %+v, %v", events, err)
+	}
+}
