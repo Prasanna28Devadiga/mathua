@@ -10,17 +10,17 @@ Let \(y\) be the next observation, \(\theta\) the parameter and \(D\) the data a
 p(y \mid D) = \int p(y \mid \theta)\, p(\theta \mid D)\, d\theta .
 \]
 
-Three factors appear and each has a job. The sampling model \(p(y \mid \theta)\) says what the next observation would look like if the parameter were known. The posterior \(p(\theta \mid D)\) says what the data leave plausible. The integral averages the first over the second, so no single parameter value is substituted.
+The sampling model \(p(y \mid \theta)\) describes the next observation at a given parameter value. The posterior \(p(\theta \mid D)\) supplies the weights for averaging those predictions.
 
-**Assumptions.** Taking the posterior as the complete summary of the data assumes the observations are exchangeable, so their order carries no information, and that they are conditionally independent given \(\theta\). The integral also assumes the sampling model is correctly specified: if the true data-generating process is outside the model family, the predictive is the best answer inside a wrong model, not a correct answer. Nothing here assumes the prior is "true"; it assumes the prior is the belief being updated.
+**Assumptions.** This formula uses conditional independence: \(p(y\mid\theta,D)=p(y\mid\theta)\). Otherwise use \(p(y\mid\theta,D)\) inside the integral. Exchangeability is not required. The calculation gives a prediction under the model, which can be unreliable if the model is misspecified.
 
-**Parameter uncertainty and observation uncertainty.** The posterior \(p(\theta \mid D)\) carries parameter uncertainty: it narrows as data accumulate but never vanishes at finite sample size. The sampling model carries observation uncertainty: even if \(\theta\) were known exactly, the next outcome would still be random. A predictive distribution contains both. For the law of total variance,
+**Parameter uncertainty and observation uncertainty.** Uncertainty about \(\theta\) can affect a prediction. Even if \(\theta\) were known, the observation could still be random. Under the conditional independence assumption and with finite second moments, the law of total variance gives
 
 \[
 \operatorname{Var}(y \mid D) = \mathbb{E}\big[\operatorname{Var}(y \mid \theta) \,\big|\, D\big] + \operatorname{Var}\big(\mathbb{E}[y \mid \theta] \,\big|\, D\big).
 \]
 
-The first term is observation noise and the second is parameter uncertainty. Reporting only one of them understates the spread of what will actually be seen.
+The first term is average observation noise. The second measures variation in the conditional mean across parameter values. Omitting either term understates the variance whenever that term is positive.
 
 ## The Beta-Bernoulli model
 
@@ -33,7 +33,7 @@ p(y=1 \mid D) = \int_0^1 \theta \cdot \frac{\theta^{a+s-1}(1-\theta)^{b+f-1}}{B(
 = \frac{a+s}{a+b+s+f},
 \]
 
-using \(\int_0^1 \theta^{a+s}(1-\theta)^{b+f-1} d\theta = B(a+s+1,\, b+f)\) and \(B(\alpha+1,\beta) = \frac{\alpha}{\alpha+\beta} B(\alpha,\beta)\). The formula is the posterior mean of \(\theta\), which happens because the outcome is a linear functional of \(\theta\). It is not a general identity.
+using \(\int_0^1 \theta^{a+s}(1-\theta)^{b+f-1} d\theta = B(a+s+1,\, b+f)\) and \(B(\alpha+1,\beta) = \frac{\alpha}{\alpha+\beta} B(\alpha,\beta)\). The formula is the posterior mean of \(\theta\), which happens because \(P(y=1\mid\theta)=\theta\). It is not a general identity.
 
 **Example.** With \(\mathrm{Beta}(2,3)\) and data \(s=4\), \(f=1\), the posterior is \(\mathrm{Beta}(6,4)\). The predictive probability of success is \(6/10 = 0.6\). The predictive probability of two successes in the next two trials is
 
@@ -49,11 +49,11 @@ The predictive mean is \(\mathbb{E}[y \mid D]\), and for a Bernoulli outcome it 
 
 The predictive differs from the posterior in what it describes. The posterior describes \(\theta\), an unobservable quantity, and its spread is parameter uncertainty. The predictive describes \(y\), an observable, and its spread includes observation noise. A narrow posterior with a noisy sampling model still yields a wide predictive.
 
-Two checks worth applying to any predictive answer. First, does it lie in the support of the observable? A probability outside \([0,1]\) or a count that is negative signals an averaging mistake. Second, does it shrink toward a degenerate law as data accumulate? Under a correct model with a fixed true parameter the posterior concentrates and the predictive converges to the sampling law at the true parameter. It does not collapse to a point, because observation uncertainty remains.
+Check that predicted outcomes belong to the observable's support and that their probabilities sum to one in a discrete model. A mean need not itself be a possible outcome: a Bernoulli variable can have mean 0.6. Even if the posterior concentrates at a fixed success probability strictly between zero and one, the next Bernoulli outcome remains random.
 
 ## Theorem (The posterior predictive distribution)
 
-Given data \(x\) and a posterior \(\pi(\theta\mid x)\), the predictive density of a new observation \(X_{n+1}\) is
+Suppose the new observation \(X_{n+1}\) is independent of the data \(x\) given \(\theta\), with conditional density or mass \(f(\cdot\mid\theta)\). Given the posterior density \(\pi(\theta\mid x)\), its predictive density or mass is
 \[
 p(x_{n+1}\mid x)=\int f(x_{n+1}\mid\theta)\,\pi(\theta\mid x)\,d\theta .
 \]
@@ -77,7 +77,7 @@ Using \(B(u+1,v)=B(u,v)\,u/(u+v)\) gives the ratio \((a+s)/(a+s+b+f)=(a+s)/(a+b+
 
 ### Common mistake
 
-The predictive probability is not \(f(x_{n+1}\mid\hat\theta)\) with \(\hat\theta\) the posterior mean. That plug-in rule ignores posterior uncertainty. For the Beta\((2,2)\) prior with one success out of one trial, the posterior mean is \(3/5\), but the predictive probability of the next success is also \(3/5\) only because the numbers coincide here. With a Beta\((1,1)\) prior and zero successes in two trials the posterior mean is \(1/3\), while the predictive probability of success is \(1/5\).
+Substituting the posterior mean for \(\theta\) works for a single Bernoulli success because its conditional probability is exactly \(\theta\). It need not work for a nonlinear function. For example, a \(\mathrm{Beta}(1,1)\) prior and two failures give a \(\mathrm{Beta}(1,3)\) posterior. Both the posterior mean and the next success probability are \(1/4\). For two future successes, averaging \(\theta^2\) gives \(1\cdot2/(4\cdot5)=1/10\), not \((1/4)^2=1/16\).
 
 ## Related concepts
 

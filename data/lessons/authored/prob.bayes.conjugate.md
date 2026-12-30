@@ -4,7 +4,7 @@ A prior is conjugate to a likelihood when the posterior stays in the same family
 
 ## Posterior parameters
 
-Let the prior be \(\theta \sim \mathrm{Beta}(\alpha,\beta)\), with density proportional to \(\theta^{\alpha-1}(1-\theta)^{\beta-1}\) on \([0,1]\). Given \(s\) successes and \(f\) failures, the likelihood is proportional to \(\theta^{s}(1-\theta)^{f}\). Bayes' rule multiplies the two kernels:
+Let the prior be \(\theta \sim \mathrm{Beta}(\alpha,\beta)\), with positive real parameters \(\alpha,\beta\) and density proportional to \(\theta^{\alpha-1}(1-\theta)^{\beta-1}\) for \(0<\theta<1\). Given \(s\) successes and \(f\) failures, the likelihood is proportional to \(\theta^{s}(1-\theta)^{f}\). Bayes' rule multiplies the two kernels:
 
 \[
 p(\theta \mid s,f) \propto \theta^{\alpha+s-1}(1-\theta)^{\beta+f-1}.
@@ -28,11 +28,16 @@ For \(\mathrm{Beta}(\alpha,\beta)\) the mean is \(\alpha/(\alpha+\beta)\), so af
 E[\theta \mid s,f] = \frac{\alpha+s}{\alpha+\beta+s+f}.
 \]
 
-The prior mean \(\alpha/(\alpha+\beta)\) is a weighted average of itself and the observed success rate \(s/(s+f)\), with weights proportional to the prior strength \(\alpha+\beta\) and the sample size \(s+f\). This is not a shrinkage slogan: it is the arithmetic of the two parameter counts.
+For \(s+f>0\) the **posterior** mean is a weighted average of the prior mean and the sample proportion. Write \(T=\alpha+\beta+s+f\). Then
+\[
+\frac{\alpha+s}{T}=\frac{\alpha+\beta}{T}\frac{\alpha}{\alpha+\beta}
++\frac{s+f}{T}\frac{s}{s+f}.
+\]
+Both weights are positive. If the two values differ, even a single observation moves the mean toward the sample proportion. With no observations the posterior equals the prior.
 
 **Example.** With prior \(\mathrm{Beta}(2,3)\), four successes and one failure give mean \(6/10 = 0.6\). The prior mean was 0.4 and the observed rate was 0.8. The sample size 5 equals the prior strength 5, so the posterior mean is exactly the midpoint of the two.
 
-The posterior parameters \(\alpha+s\) and \(\beta+f\) are positive integers. The posterior mean and the predictive probability are real numbers, usually rational and not integers.
+The posterior parameters are positive real numbers, not necessarily integers. For example, one success updates \(\mathrm{Beta}(1/2,1/2)\) to \(\mathrm{Beta}(3/2,1/2)\). The posterior mean and the one-step success probability are both strictly between zero and one.
 
 ## Predictive
 

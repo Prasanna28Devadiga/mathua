@@ -23,7 +23,7 @@
     "subgoals": [
       "Use the joint transform for dependent variables",
       "Evaluate it on the diagonal",
-      "See factorisation as equivalent to independence"
+      "Test factorisation at all parameter pairs, not just on the diagonal"
     ]
   }
 ]

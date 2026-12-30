@@ -4,7 +4,7 @@
     "section": "Definition and Assumptions",
     "subgoals": [
       "Write the predictive as the integral of the sampling model against the posterior and name each factor",
-      "State exchangeability, conditional independence and correct model specification as the assumptions",
+      "Explain when conditional independence lets you omit the data from the sampling model",
       "Separate observation noise from parameter uncertainty in the total variance identity"
     ]
   },
@@ -22,7 +22,7 @@
     "section": "Interpretation",
     "subgoals": [
       "Distinguish the posterior over the parameter from the predictive over the next observation",
-      "Check a predictive answer lies in the support of the observable",
+      "Check the support of the predicted outcomes, not of their mean",
       "Explain why a narrow posterior still leaves a wide predictive when the sampling model is noisy"
     ]
   }

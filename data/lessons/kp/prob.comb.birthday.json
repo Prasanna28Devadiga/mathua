@@ -12,9 +12,9 @@
     "label": "Threshold",
     "section": "Threshold",
     "subgoals": [
-      "Solve for half",
-      "Take a square root",
-      "Compare with 365"
+      "Estimate the threshold using the square root rule",
+      "Compare the no-match probabilities for 22 and 23 people",
+      "Find the first value below one half"
     ]
   },
   {

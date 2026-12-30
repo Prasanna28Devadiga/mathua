@@ -509,17 +509,17 @@ var probabilityCatalogue = []Exercise{
 		KPOrdinal:    3,
 		KPLabel:      "What it does and does not say",
 		Kind:         KindProofOrder,
-		Prompt:       "Order the steps of the characteristic function proof of the central limit theorem.",
+		Prompt:       "Order the characteristic function proof of the central limit theorem for independent identically distributed variables with finite positive variance.",
 		Origin: Provenance{
 			SourceTitle: "Ross, A First Course in Probability, characteristic functions",
 			Note:        "The statement and the distractors were written for this exercise.",
 		},
 		Steps: []Step{
 			{ID: "s1", Text: "Center and scale each variable so it has mean 0 and variance 1."},
-			{ID: "s2", Text: "Near zero, the characteristic function of each scaled variable is 1 minus t squared over 2 plus a smaller term."},
-			{ID: "s3", Text: "The characteristic function of the normalized sum is that function at t over the square root of n, raised to the power n."},
-			{ID: "s4", Text: "Taking logarithms gives n times the logarithm of 1 minus t squared over 2n plus a smaller term."},
-			{ID: "s5", Text: "The limit is minus t squared over 2, the characteristic function of the standard normal, so the distributions converge."},
+			{ID: "s2", Text: "Near zero the common characteristic function is φ(u) = 1 - u²/2 + o(u²)."},
+			{ID: "s3", Text: "By independence the normalized sum has characteristic function φ(t/√n)ⁿ."},
+			{ID: "s4", Text: "For fixed t and large n, use the logarithm near 1. Then n log φ(t/√n) = -t²/2 + o(1)."},
+			{ID: "s5", Text: "Exponentiating gives the limit exp(-t²/2), the characteristic function of the standard normal. The continuity theorem gives convergence in distribution."},
 		},
 		Dependencies: []Dependency{
 			{From: "s1", To: "s2"},
@@ -527,6 +527,6 @@ var probabilityCatalogue = []Exercise{
 			{From: "s3", To: "s4"},
 			{From: "s4", To: "s5"},
 		},
-		Explanation: "The expansion of the characteristic function near zero captures the mean and variance. Raising it to the power n and taking the limit produces the normal exponent.",
+		Explanation: "The logarithm tends to -t²/2. Exponentiating gives exp(-t²/2), which equals 1 at zero. The continuity theorem identifies the standard normal as the limit in distribution.",
 	},
 }

@@ -12,17 +12,19 @@ The distribution of a sum of independent variables is the convolution of their d
 
 ## Without independence
 
-When the variables are dependent the product rule fails and the joint transform is needed, evaluated along the diagonal where the two parameters agree. Factorisation of the joint transform is in fact equivalent to independence, which is a stronger statement than the vanishing of the covariance. Independence is exactly the hypothesis that makes the product rule available.
+The joint characteristic function is $\varphi_{X,Y}(s,t)=E[e^{i(sX+tY)}]$. The sum always has transform $\varphi_{X+Y}(t)=\varphi_{X,Y}(t,t)$. A mismatch with $\varphi_X(t)\varphi_Y(t)$ proves dependence, but agreement on this diagonal alone does not prove independence. Independence is equivalent to factorisation for **all** pairs $(s,t)$.
+
+For example, start with independent uniform variables on $\{0,1,2\}$, so each ordered pair has mass $1/9$. Raise the mass of $(0,1)$, $(1,2)$ and $(2,0)$ to $2/9$ and lower the reversed pairs to zero. Each row and column still sums to $1/3$. Reversing a pair preserves its sum, so the sum distribution is unchanged. Yet $P(X=0,Y=1)=2/9\ne1/9$.
 
 ## Theorem (the product rule for sums)
 
-If $X$ and $Y$ are independent, then $\varphi_{X+Y}(t)=\varphi_X(t)\varphi_Y(t)$ for every $t$. Conversely, if the joint characteristic function factorises as $\varphi_{X,Y}(s,t)=\varphi_X(s)\varphi_Y(t)$ for all $s,t$, then $X$ and $Y$ are independent.
+If $X$ and $Y$ are independent, then $\varphi_{X+Y}(t)=\varphi_X(t)\varphi_Y(t)$ for every $t$. The full independence criterion is $\varphi_{X,Y}(s,t)=\varphi_X(s)\varphi_Y(t)$ for all real $s,t$.
 
 ## Proof
 
 Independence makes $e^{itX}$ and $e^{itY}$ independent, so
 $$\varphi_{X+Y}(t)=E[e^{itX}e^{itY}]=E[e^{itX}]E[e^{itY}]=\varphi_X(t)\varphi_Y(t).$$
-For the converse, the joint transform is the Fourier transform of the joint law, and factorisation makes it the transform of the product of the marginals. Fourier inversion gives equality of the two joint laws, which is independence.
+The same argument with $e^{isX}$ and $e^{itY}$ proves full factorisation. Conversely, if the joint transform factorises for all $s,t$, it equals the transform of the product of the marginal laws. Uniqueness of characteristic functions gives equality of the two joint laws, which is independence.
 
 ## Worked example
 

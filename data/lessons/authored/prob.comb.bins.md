@@ -6,38 +6,38 @@ This lesson develops Balls into bins in probability theory. It brings together M
 
 ## Maximum load
 
-With \(n\) balls and \(n\) bins the maximum load is about \(\log n/\log\log n\) with high probability.
+Throw \(m\) balls independently and uniformly into \(n\) bins. Write \(X_i\) for the load of bin \(i\) and \(M=\max_i X_i\). When \(m=n\), the typical maximum grows like \(\log n/\log\log n\), even though the average load is one.
+
+For example, with two balls and two bins the second ball matches the first bin with probability \(1/2\). Then \(M=2\) and just one bin is occupied. Otherwise \(M=1\) and both bins are occupied. Thus \(E[M]=3/2\).
 
 ## Two choices
 
-Giving each ball two random choices and placing it in the lighter bin reduces the maximum load to about \(\log\log n\).
+For each of \(n\) successive balls, sample two bins independently and uniformly and place the ball in the lighter one, breaking ties at random. To put a ball in a bin with at least \(k\) balls, both sampled bins must already have at least \(k\). This squares the fraction of eligible bins. The maximum load is \(\log\log n/\log 2+O(1)\) with high probability.
 
 ## Concentration
 
-The maximum load concentrates because each bin's load is a sum of independent indicators.
-
-To check your understanding, throw n balls, sample two bins and write a bin load.
-
-Random placement leaves a logarithmically full bin, and two choices almost flatten it.
-
-Each section above supplies the reasoning for one practice family, so work a numeric instance of each before moving on. Write the first step of every instance down before you compute the final value, because the grader checks the number but the method is what the next concept assumes. If an instance refuses to settle, redraw it with smaller coefficients and check the sign of every term; the arithmetic in these families is exact, so a mismatch means a sign or an order of operations, not an approximation.
+In the one-choice model, \(X_i\) is a sum of \(m\) independent indicators, each with success probability \(1/n\). Thus \(\Pr(X_i=0)=(1-1/n)^m\). The loads themselves are dependent when \(n>1\) and \(m>0\): they sum to \(m\). To control the maximum, use a union bound:
+\[
+\Pr(M\ge k)\le\sum_{i=1}^n\Pr(X_i\ge k)=n\Pr(X_1\ge k).
+\]
+A bound for one bin must therefore be small enough to survive the factor of \(n\).
 
 ## Theorem (Maximum load)
 
 Let \(n\) balls be thrown independently and uniformly into \(n\) bins, and let
-\(L_n\) be the largest load. For all large \(n\),
+\(M\) be the largest load. For all large \(n\),
 \[
-\Pr\left(L_n \ge \frac{3\log n}{\log\log n}\right) \le \frac{1}{\sqrt n}.
+\Pr\left(M \ge \frac{3\log n}{\log\log n}\right) \le \frac{1}{\sqrt n}.
 \]
 So the maximum load is \(O(\log n/\log\log n)\) with high probability, while the
 average load is exactly 1.
 
 ## Proof
 
-Fix one bin. Its load \(X\) is binomial with parameters \(n\) and \(1/n\). The
-Chernoff bound for a binomial variable gives, for every integer \(k\ge 1\),
+For one bin, \(X\) is binomial with parameters \(n\) and \(1/n\). For real \(k\ge1\), Markov's inequality applied to \(k^X\) gives the Chernoff bound
 \[
-\Pr(X\ge k) \le \left(\frac{e}{k}\right)^{k}.
+\Pr(X\ge k)\le\frac{E[k^X]}{k^k}=\frac{(1+(k-1)/n)^n}{k^k}
+\le\frac{e^{k-1}}{k^k}\le\left(\frac{e}{k}\right)^k.
 \]
 Put \(k=3\log n/\log\log n\). Then
 \[
@@ -49,25 +49,25 @@ k\,(1-\log k) \le \frac{3\log n}{\log\log n}\cdot\left(-\tfrac12\log\log n\right
 = -\tfrac32\log n,
 \]
 and therefore \(\Pr(X\ge k)\le n^{-3/2}\). A union bound over the \(n\) bins gives
-\(\Pr(L_n\ge k)\le n\cdot n^{-3/2}=n^{-1/2}\), which tends to 0.
+\(\Pr(M\ge k)\le n\cdot n^{-3/2}=n^{-1/2}\), which tends to 0.
 
 ## Worked example
 
 Take \(n=100\) balls and \(n=100\) bins and estimate the expected number of bins
 that carry at least four balls.
 
-For one bin the load is approximately Poisson with mean 1. Then
+For one bin, a Poisson approximation with mean 1 gives
 \[
-\Pr(X\ge 4) = 1 - e^{-1}\left(1 + 1 + \frac{1}{2} + \frac{1}{6}\right)
-= 1 - 0.367879\cdot\frac{8}{3} = 0.01899.
+\Pr(X\ge 4) \approx 1 - e^{-1}\left(1 + 1 + \frac{1}{2} + \frac{1}{6}\right)
+=1-\frac{8}{3e}\approx 0.01899.
 \]
-Linearity of expectation over the 100 bins gives \(100\cdot 0.01899 = 1.899\).
 
-**Answer.** About 1.90 bins carry four or more balls, so the worst bin holds about four
-balls even though the average is one.
+**Answer.** By linearity of expectation this gives about \(100\cdot 0.01899\approx 1.90\) bins. This is a count of heavily loaded bins in expectation, not a prediction of the maximum load.
 
-**Check.** \(e^{-1}\cdot 8/3 = 0.367879\cdot 2.666667 = 0.981011\), so the tail is
-0.018989 and 100 times that is 1.899.
+**Check.** The exact binomial calculation gives
+\[
+100\left(1-\sum_{j=0}^3\binom{100}{j}(0.01)^j(0.99)^{100-j}\right)\approx1.84.
+\]
 
 ### Common mistake
 

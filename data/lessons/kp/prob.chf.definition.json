@@ -22,7 +22,7 @@
     "section": "Why they are used",
     "subgoals": [
       "Use the product rule for sums",
-      "Take the power for many terms",
+      "Use a power for independent identically distributed terms",
       "Take logarithms to linearise"
     ]
   }

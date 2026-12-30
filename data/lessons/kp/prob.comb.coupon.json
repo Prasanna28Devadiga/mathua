@@ -12,18 +12,18 @@
     "label": "Tail",
     "section": "Tail",
     "subgoals": [
-      "Use independence",
-      "Bound the sum",
-      "Concentrate around the mean"
+      "Explain why the waits are independent",
+      "Sum the geometric variances",
+      "Bound relative deviations with Chebyshev's inequality"
     ]
   },
   {
     "label": "Variants",
     "section": "Variants",
     "subgoals": [
-      "Unequal probabilities",
-      "Recompute the waits",
-      "Keep the log order"
+      "Sum the probabilities of the missing types",
+      "Compute the wait for a rare coupon",
+      "Check whether the uniform growth rate still holds"
     ]
   }
 ]

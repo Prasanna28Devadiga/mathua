@@ -10,11 +10,15 @@ The modulus of the exponential is one for every real $t$, so the expectation is 
 
 ## Reading off familiar laws
 
-A Bernoulli variable taking zero and one with probability one half each has transform one half plus one half times the exponential. A normal variable with mean zero and variance one has transform the exponential of minus half the square. Recognising these transforms is how the limit theorems identify their limit laws.
+For a fair Bernoulli variable $X$, each possible value contributes its exponential times its probability:
+$$\varphi_X(t)=\tfrac12 e^{it\cdot0}+\tfrac12 e^{it\cdot1}=\tfrac12(1+e^{it}).$$
+For $Z$ standard normal the transform is $\varphi_Z(t)=e^{-t^2/2}$. Both equal 1 at $t=0$.
 
 ## Why they are used
 
-Independence turns the transform of a sum into a product, so a sum of many independent terms has a transform that is a high power of a single one. Taking logarithms turns that power into a simple factor of the index. The central limit theorem and the continuity theorem both exploit exactly this simplification.
+Independence turns the transform of a sum into a product. If the variables also have the same law, the product is a power of one transform. For example, two independent fair Bernoulli variables have sum with transform $(1+e^{it})^2/4=(1+2e^{it}+e^{2it})/4$. The coefficients give the probabilities of 0, 1 and 2.
+
+Near zero the transform is close to 1, so a local logarithm turns the power into a multiple. The central limit theorem uses this step. The continuity theorem then says that pointwise convergence to a characteristic function implies convergence in distribution to its law. In particular, the limit $e^{-t^2/2}$ identifies the standard normal.
 
 ## Theorem (existence and basic properties of the characteristic function)
 
