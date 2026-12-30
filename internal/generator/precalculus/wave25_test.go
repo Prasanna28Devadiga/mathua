@@ -300,11 +300,10 @@ func TestWave25AnswersRecompute(t *testing.T) {
 			return 2
 		}},
 		{"precalc.trig.law_sines", func(t *testing.T, p generator.Problem, kp int) int {
-			r := wave25Fact(t, p, "r")
 			if kp == 2 {
-				return 1
+				return printedSineDenominator(t, p.Question)
 			}
-			return 2 * r
+			return 2 * wave25Fact(t, p, "r")
 		}},
 		{"precalc.trig.law_cosines", func(t *testing.T, p generator.Problem, kp int) int {
 			a, b := wave25Fact(t, p, "a"), wave25Fact(t, p, "b")
@@ -326,13 +325,7 @@ func TestWave25AnswersRecompute(t *testing.T) {
 			return 0
 		}},
 		{"precalc.trig.inverse", func(t *testing.T, p generator.Problem, kp int) int {
-			if kp == 1 {
-				return 2
-			}
-			if kp == 2 {
-				return 1
-			}
-			return 2
+			return printedInverseTrig(t, p.Question, kp)
 		}},
 		{"precalc.trig.graphs", func(t *testing.T, p generator.Problem, kp int) int {
 			a, b, d := wave25Fact(t, p, "a"), wave25Fact(t, p, "b"), wave25Fact(t, p, "d")
