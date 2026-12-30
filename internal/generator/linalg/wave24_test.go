@@ -1,7 +1,9 @@
 package linalg
 
 import (
+	"fmt"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/generator"
@@ -90,6 +92,60 @@ func TestWave24QuestionVariety(t *testing.T) {
 				t.Fatalf("%s kp%d: only %d distinct questions in 12 draws", id, kp, len(seen))
 			}
 		}
+	}
+}
+
+// The facts can be correct even when the question swaps the two dimensions.
+func TestWave24InvariantRenderedDimensions(t *testing.T) {
+	reg := wave24Registry(t)
+	for kp := 1; kp <= 3; kp++ {
+		t.Run(fmt.Sprintf("kp%d", kp), func(t *testing.T) {
+			var line, proper, whole bool
+			for seed := int64(1); seed <= 1000; seed++ {
+				p, err := reg.GenerateContext("linalg.func.invariant", generator.GeneratorContext{KPOrdinal: kp, Seed: seed})
+				if err != nil {
+					t.Fatalf("seed %d: %v", seed, err)
+				}
+				var n, k int
+				var step string
+				switch kp {
+				case 1:
+					_, err = fmt.Sscanf(p.Question, "A linear map on a space of dimension %d preserves a subspace of dimension %d.", &n, &k)
+					step = fmt.Sprintf("dimension is %d.", k)
+				case 2:
+					_, err = fmt.Sscanf(p.Question, "A linear map on a space of dimension %d has an eigenspace of dimension %d.", &n, &k)
+					if !strings.Contains(p.Question, "minimum number of eigenvectors") {
+						t.Fatalf("seed %d: missing minimum in %q", seed, p.Question)
+					}
+					step = fmt.Sprintf("basis has %d vector", k)
+				case 3:
+					_, err = fmt.Sscanf(p.Question, "A semisimple linear map preserves a subspace of dimension %d in a space of dimension %d.", &k, &n)
+					step = fmt.Sprintf("%d - %d = %d.", n, k, n-k)
+				}
+				if err != nil {
+					t.Fatalf("seed %d: cannot parse %q: %v", seed, p.Question, err)
+				}
+				if k < 1 || k > n || n != wave24Fact(t, p, "n") || k != wave24Fact(t, p, "k") {
+					t.Fatalf("seed %d: invalid dimensions in %q, facts: %v", seed, p.Question, p.Facts)
+				}
+				want := k
+				if kp == 3 {
+					want = n - k
+				}
+				if p.Answer != strconv.Itoa(want) {
+					t.Fatalf("seed %d: %q: answer %q, want %d", seed, p.Question, p.Answer, want)
+				}
+				if !strings.Contains(p.Explanation, step) {
+					t.Fatalf("seed %d: explanation %q is missing %q", seed, p.Explanation, step)
+				}
+				line = line || k == 1
+				proper = proper || (1 < k && k < n)
+				whole = whole || k == n
+			}
+			if !line || !proper || !whole {
+				t.Fatalf("missing coverage: k=1: %v, 1<k<n: %v, k=n: %v", line, proper, whole)
+			}
+		})
 	}
 }
 
@@ -242,13 +298,10 @@ func TestWave24AnswersRecompute(t *testing.T) {
 		}},
 		{"linalg.func.invariant", func(t *testing.T, p generator.Problem, kp int) int {
 			n, k := wave24Fact(t, p, "n"), wave24Fact(t, p, "k")
-			if kp == 1 {
-				return k
+			if kp == 3 {
+				return n - k
 			}
-			if kp == 2 {
-				return 1
-			}
-			return n - k
+			return k
 		}},
 		{"linalg.func.cyclic", func(t *testing.T, p generator.Problem, kp int) int {
 			d, n := wave24Fact(t, p, "d"), wave24Fact(t, p, "n")
