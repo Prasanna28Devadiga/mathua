@@ -78,35 +78,50 @@ func (g *independenceCountGen) Generate(ctx generator.GeneratorContext) generato
 	}
 }
 
-// rankNullityGen is the rank-nullity theorem read as an arithmetic fact.
+// rankNullityGen asks for the nullity directly or through pivots and solutions.
 type rankNullityGen struct{}
 
 func (g *rankNullityGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	tier := mathutil.DifficultyTier(ctx.Difficulty)
-	var cols, rows, rank, nullity int
-	var answer string
+	cols := 4 + rand.Intn(4+tier*3)
+	rows := 3 + rand.Intn(4+tier*3)
+	maxRank := min(rows, cols)
 
-	for iter := 0; iter < 20; iter++ {
-		cols = 4 + rand.Intn(4+tier*3)
-		rows = 3 + rand.Intn(4+tier*3)
-		rank = 1 + rand.Intn(cols-1)
-		nullity = cols - rank
-		answer = strconv.Itoa(nullity)
-
-		// Read-off avoidance: answer must not equal rows, cols or rank
-		if nullity != rows && nullity != cols && nullity != rank {
-			break
+	// Rank zero would give away the answer (cols). There are at least three
+	// positive ranks and at most two make the nullity equal to rows or rank.
+	ranks := make([]int, 0, maxRank)
+	for r := 1; r <= maxRank; r++ {
+		if cols-r != rows && cols-r != r {
+			ranks = append(ranks, r)
 		}
 	}
+	rank := ranks[rand.Intn(len(ranks))]
+	answer := strconv.Itoa(cols - rank)
 
-	subgoal1 := "Subgoal 1: State governing formula. The rank-nullity theorem states that for any m x n matrix, the rank plus the nullity (dimension of the null space) equals the number of columns: rank(A) + nullity(A) = n."
-	subgoal2 := fmt.Sprintf("Subgoal 2: Substitute parameters. For a matrix with %d columns and rank %d, the relation gives %d + nullity(A) = %d.",
-		cols, rank, rank, cols)
+	kp := ctx.KPOrdinal
+	if kp < 1 || kp > 3 {
+		kp = tier + 1
+	}
+	ask := "What is the dimension of its null space?"
+	reason := "Nullity is the dimension of the null space."
+	switch kp {
+	case 2:
+		ask = "How many non-pivot columns are in its row echelon form?"
+		reason = "The rank counts pivot columns. Each remaining column gives one free variable, so the number of non-pivot columns equals the nullity."
+	case 3:
+		ask = "How many free variables does a consistent linear system with this coefficient matrix have?"
+		reason = "Subtracting a particular solution from every solution gives the null space. Its dimension, the nullity, counts the free variables."
+	}
+
+	subgoal1 := "Subgoal 1: State governing formula. " + reason + " For a matrix A with n columns, the rank-nullity theorem gives rank(A) + nullity(A) = n."
+	subgoal2 := fmt.Sprintf("Subgoal 2: Substitute parameters. Each pivot needs its own row and column. With %d rows and %d columns, the rank is at most %d. The given rank yields %d + nullity(A) = %d.",
+		rows, cols, maxRank, rank, cols)
 	subgoal3 := fmt.Sprintf("Subgoal 3: Evaluate and simplify. Subtracting gives nullity(A) = %d - %d = %s.",
 		cols, rank, answer)
 
 	return generator.Problem{
-		Question:    fmt.Sprintf("A matrix has %d rows and %d columns with rank %d. What is the dimension of its null space?", rows, cols, rank),
+		Question:    fmt.Sprintf("A matrix has %d rows and %d columns with rank %d. %s", rows, cols, rank, ask),
+		KPOrdinal:   kp,
 		Answer:      answer,
 		Explanation: strings.Join([]string{subgoal1, subgoal2, subgoal3}, " "),
 		Facts: map[string]string{
