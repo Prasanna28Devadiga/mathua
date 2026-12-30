@@ -133,7 +133,7 @@ func w5TestRemainingReal(t *testing.T, kind string, kp int, p generator.Problem)
 			return w5TestInt(t, p, "limit")
 		}
 		if kp == 2 {
-			return 1
+			return w5TestInt(t, p, "hi") - w5TestInt(t, p, "lo")
 		}
 		return w5TestInt(t, p, "value") * w5TestInt(t, p, "measure")
 	case "fatou":
@@ -146,12 +146,12 @@ func w5TestRemainingReal(t *testing.T, kind string, kp int, p generator.Problem)
 		return w5TestInt(t, p, "c")
 	case "dominated_convergence":
 		if kp == 1 {
-			return w5TestInt(t, p, "limit")
+			return w5TestInt(t, p, "limit") * w5TestInt(t, p, "length")
 		}
 		if kp == 2 {
 			return w5TestInt(t, p, "bound")
 		}
-		return 1
+		return w5TestInt(t, p, "hi") - w5TestInt(t, p, "lo")
 	case "product":
 		if kp == 1 {
 			return w5TestInt(t, p, "a") * w5TestInt(t, p, "b")

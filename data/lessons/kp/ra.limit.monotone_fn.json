@@ -23,7 +23,7 @@
     "subgoals": [
       "List the jumps as a null set",
       "Read the left limit as a supremum",
-      "Describe the image interval"
+      "Use a step function to locate a gap in the image"
     ]
   }
 ]

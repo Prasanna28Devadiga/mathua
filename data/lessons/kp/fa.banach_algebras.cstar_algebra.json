@@ -14,16 +14,16 @@
     "subgoals": [
       "Check C(X) with pointwise conjugation is a commutative C-star algebra",
       "Compute the dimension of M_n(C)",
-      "Compute a supremum norm of a quadratic on an interval"
+      "Identify the supremum norm as the largest absolute value"
     ]
   },
   {
     "label": "Positive elements and spectrum",
     "section": "Positive elements and spectrum",
     "subgoals": [
-      "Characterize self-adjoint, positive and unitary elements by spectrum",
+      "Locate the spectra of self-adjoint, positive and unitary elements",
       "Use ||a||=rho(a) for normal elements",
-      "Relate spectral radius of a*a to ||a|| squared"
+      "Compare the vertex and endpoint magnitudes of a quadratic"
     ]
   }
 ]

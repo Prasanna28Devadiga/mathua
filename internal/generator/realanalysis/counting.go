@@ -354,7 +354,7 @@ func sequentialProblem() generator.Problem {
 }
 
 func ivtProblem() generator.Problem {
-	return countRAVerdicts("For how many of these does the intermediate value theorem guarantee a zero from the endpoint signs?", []raVerdict{
+	return countRAVerdicts("In how many examples is the function continuous on the entire interval with strictly opposite signs at the endpoints, so the intermediate value theorem guarantees an interior zero?", []raVerdict{
 		{label: "$f(x) = x^2 - 4$ on $[0, 3]$", yes: true, note: "$f(0) = -4$ and $f(3) = 5$ have opposite signs"},
 		{label: "$f(x) = x^3 - 2$ on $[0, 2]$", yes: true, note: "$f(0) = -2$ and $f(2) = 6$ have opposite signs"},
 		{label: "$f(x) = e^x - 2$ on $[0, 1]$", yes: true, note: "$f(0) = -1$ and $f(1) = e - 2$ have opposite signs"},
@@ -366,8 +366,8 @@ func ivtProblem() generator.Problem {
 		{label: "$f(x) = x^2 + 1$ on $[-1, 1]$", yes: false, note: "both endpoint values are positive"},
 		{label: "$f(x) = e^x$ on $[0, 1]$", yes: false, note: "both endpoint values are positive"},
 		{label: "$f(x) = 1/x$ on $[-1, 1]$", yes: false, note: "the function is not continuous on the interval"},
-		{label: "$f(x) = x^2 - 4$ on $[2, 3]$", yes: false, note: "both endpoint values are positive"},
-		{label: "$f(x) = \\sin x$ on $[0, 1]$", yes: false, note: "both endpoint values are positive"},
+		{label: "$f(x) = x^2 - 4$ on $[2, 3]$", yes: false, note: "$f(2)=0$ is an endpoint root, not a strict sign change"},
+		{label: "$f(x) = \\sin x$ on $[0, 1]$", yes: false, note: "$f(0)=0$ is an endpoint root, not a strict sign change"},
 		{label: "$f(x) = |x|$ on $[-1, 1]$", yes: false, note: "both endpoint values are positive"},
 		{label: "$f(x) = \\lfloor x \\rfloor$ on $[0, 1]$", yes: false, note: "the function is not continuous on the interval"},
 		{label: "$f(x) = x^2$ on $[-1, 1]$", yes: false, note: "both endpoint values are positive"},
@@ -564,9 +564,9 @@ func discontinuityStatementsProblem() generator.Problem {
 }
 
 func monotoneStatementsProblem() generator.Problem {
-	return countRAVerdicts("How many of these statements about monotone functions are true?", []raVerdict{
+	return countRAVerdicts("For real-valued functions on intervals, how many of these statements about monotone functions are true?", []raVerdict{
 		{label: "one-sided limits exist at every interior point", yes: true, note: "monotonicity bounds each side"},
-		{label: "the set of discontinuities is at most countable", yes: true, note: "each jump contains a disjoint rational interval"},
+		{label: "the set of discontinuities is at most countable", yes: true, note: "the disjoint jump intervals each contain a rational"},
 		{label: "a monotone function on a closed interval has bounded variation", yes: true, note: "the variation equals the endpoint difference"},
 		{label: "a strictly increasing function with the intermediate value property is continuous", yes: true, note: "a jump would omit values"},
 		{label: "the inverse of a continuous strictly increasing function is continuous", yes: true, note: "strict monotonicity preserves order"},
@@ -576,9 +576,9 @@ func monotoneStatementsProblem() generator.Problem {
 		{label: "every monotone function is continuous", yes: false, note: "the floor function is monotone and discontinuous"},
 		{label: "a monotone function has only finitely many discontinuities", yes: false, note: "the set can be countably infinite"},
 		{label: "every monotone function is differentiable everywhere", yes: false, note: "it is differentiable only almost everywhere"},
-		{label: "the inverse of a monotone function is always continuous", yes: false, note: "continuity requires an interval domain or a continuous function"},
+		{label: "every monotone function has an inverse on its image", yes: false, note: "a constant function on [0,1] is not injective"},
 		{label: "a monotone function on a closed interval is bounded only if it is continuous", yes: false, note: "a monotone function on a closed interval is always bounded"},
-		{label: "every strictly increasing function has the intermediate value property", yes: false, note: "a jump can omit values"},
+		{label: "every strictly increasing function has the intermediate value property", yes: false, note: `$x+\mathbf{1}_{[0,\infty)}(x)$ skips the interval $(0,1)$`},
 		{label: "a monotone function can have an essential discontinuity", yes: false, note: "one-sided limits always exist"},
 		{label: "every monotone function is uniformly continuous", yes: false, note: "x^2 is increasing on [0, infinity) but not uniformly continuous"},
 	})
@@ -694,40 +694,40 @@ func uniformConvStatementsProblem() generator.Problem {
 		{label: "uniform convergence implies pointwise convergence", yes: true, note: "one bound works for every point"},
 		{label: "the uniform limit of continuous functions is continuous", yes: true, note: "the standard interchange theorem"},
 		{label: "a uniformly convergent sequence of bounded functions is uniformly bounded", yes: true, note: "the tail is bounded by one constant"},
-		{label: "uniform convergence lets a limit pass through a Riemann integral on [a, b]", yes: true, note: "the integrals converge uniformly"},
+		{label: "uniform convergence lets a limit pass through a Riemann integral on [a, b]", yes: true, note: "the integral error is at most the interval length times the uniform error"},
 		{label: "the Cauchy criterion characterizes uniform convergence", yes: true, note: "the sup norm makes the function space complete"},
 		{label: "the Weierstrass M-test gives uniform convergence of a series", yes: true, note: "dominate the terms by summable constants"},
 		{label: "uniform convergence preserves continuity of the limit", yes: true, note: "the uniform limit theorem"},
 		{label: "a uniformly Cauchy sequence of functions has a uniform limit", yes: true, note: "completeness of the sup norm"},
 		{label: "pointwise convergence implies uniform convergence", yes: false, note: "x^n on [0, 1] converges pointwise but not uniformly"},
 		{label: "the uniform limit of continuous functions can be discontinuous", yes: false, note: "uniform limits preserve continuity"},
-		{label: "uniform convergence preserves differentiability", yes: false, note: "the limit of derivatives need not exist"},
-		{label: "termwise differentiation is valid under uniform convergence alone", yes: false, note: "it needs uniform convergence of the derivatives"},
+		{label: "uniform convergence preserves differentiability", yes: false, note: `$\sqrt{x^2+1/n}$ converges uniformly to $|x|$, which is not differentiable at zero`},
+		{label: "termwise differentiation is valid under uniform convergence alone", yes: false, note: `partial sums $\sin(nx)/n$ converge uniformly to zero but have derivative one at zero`},
 		{label: "the pointwise limit of continuous functions is continuous", yes: false, note: "x^n on [0, 1] has a discontinuous pointwise limit"},
 		{label: "uniform convergence of a series is equivalent to absolute convergence", yes: false, note: "the two notions are independent"},
 		{label: "uniform convergence is the same as pointwise convergence on compact sets", yes: false, note: "pointwise convergence on compact sets is weaker"},
-		{label: "uniform convergence always allows termwise integration over an unbounded interval", yes: false, note: "the interval must have finite length"},
+		{label: "uniform convergence always allows termwise integration over an unbounded interval", yes: false, note: `partial sums $e^{-x/n}/n$ on $[0,\infty)$ tend uniformly to zero but have integral one`},
 	})
 }
 
 func interchangeStatementsProblem() generator.Problem {
-	return countRAVerdicts("How many of these statements about interchanging limits are true?", []raVerdict{
-		{label: "uniform convergence justifies swapping a limit and an integral on a closed interval", yes: true, note: "the uniform limit theorem for integrals"},
-		{label: "uniform convergence of derivatives justifies swapping a limit and a derivative", yes: true, note: "the C1 uniform convergence theorem"},
-		{label: "continuity of a function of two variables justifies swapping two limits under the right hypotheses", yes: true, note: "the double limit theorem"},
-		{label: "uniform convergence justifies swapping a limit and an infinite sum", yes: true, note: "the series is uniformly Cauchy"},
-		{label: "a uniformly convergent sequence can be integrated term by term", yes: true, note: "the integral of the limit is the limit of the integrals"},
-		{label: "uniform convergence on compact sets lets a limit pass through a continuous functional", yes: true, note: "continuous functionals preserve uniform limits"},
-		{label: "the dominated convergence theorem justifies swapping a limit and an integral", yes: true, note: "a dominating integrable function controls the tail"},
-		{label: "the monotone convergence theorem justifies swapping a limit and an integral", yes: true, note: "an increasing sequence of nonnegative functions"},
-		{label: "pointwise convergence alone justifies swapping a limit and an integral", yes: false, note: "spikes can escape to infinity"},
-		{label: "pointwise convergence alone justifies swapping a limit and a derivative", yes: false, note: "the derivatives need uniform convergence"},
-		{label: "the order of two limits can always be swapped", yes: false, note: "the iterated limits need not agree"},
-		{label: "continuity alone justifies swapping a limit and an integral over an unbounded interval", yes: false, note: "integrability of the limit must be controlled"},
-		{label: "a pointwise limit of continuous functions can always be integrated term by term", yes: false, note: "the limit need not be integrable"},
-		{label: "uniform convergence is unnecessary for termwise differentiation", yes: false, note: "uniform convergence of derivatives is the standard hypothesis"},
-		{label: "the double limit always equals the iterated limit", yes: false, note: "the iterated limits may differ"},
-		{label: "every interchange of limit and sum is valid for a convergent series", yes: false, note: "uniform convergence is needed"},
+	return countRAVerdicts("For measurable real functions, how many of these statements about interchanging limits are true?", []raVerdict{
+		{label: `uniform convergence of integrable functions on $[a,b]$ permits passing the limit through the integral`, yes: true, note: `the integral error is at most $b-a$ times the uniform error`},
+		{label: `for differentiable functions on $[a,b]$, convergence at one point and uniform convergence of derivatives suffice to differentiate the limit on $(a,b)$`, yes: true, note: "the mean value theorem controls differences from that point"},
+		{label: "continuity on a neighborhood of the origin ensures both iterated limits there agree", yes: true, note: "both equal the value at the origin"},
+		{label: "a uniformly convergent series of continuous functions has a continuous sum", yes: true, note: "the partial sums are continuous and converge uniformly"},
+		{label: `$\sum_{n=1}^\infty x^n/n$ can be differentiated term by term on $(0,1)$`, yes: true, note: "the derivative series converges uniformly on each compact subinterval"},
+		{label: "on a compact rectangle a continuous partial derivative in the parameter permits differentiation under the integral of a continuous function", yes: true, note: "the partial derivative is bounded and the integration interval is finite"},
+		{label: "almost everywhere convergence with one integrable majorant of the absolute values permits passing the limit through the integral", yes: true, note: "this is dominated convergence"},
+		{label: "for nonnegative functions increasing pointwise, the integral of the limit equals the limit of the integrals", yes: true, note: "monotone convergence allows even an infinite integral"},
+		{label: "pointwise convergence alone justifies swapping a limit and an integral", yes: false, note: `$n\mathbf{1}_{(0,1/n)}$ tends to zero but has integral one`},
+		{label: "uniform convergence of derivatives alone forces the functions to converge", yes: false, note: `$f_n(x)=n$ has zero derivative but diverges everywhere`},
+		{label: "the order of two limits can always be swapped", yes: false, note: `$x^2/(x^2+y^2)$ has iterated limits zero and one at the origin`},
+		{label: `uniform convergence of integrable functions on $[0,\infty)$ always gives convergence of their integrals`, yes: false, note: `$(-1)^n e^{-x/n}/n$ tends uniformly to zero but its integrals alternate between $-1$ and $1$`},
+		{label: "every uniform limit of differentiable functions is differentiable", yes: false, note: `$\sqrt{x^2+1/n}$ converges uniformly to $|x|$, which has a corner at zero`},
+		{label: "termwise differentiation requires uniform convergence of the derivative series on the entire interval", yes: false, note: `for $\sum_{n=1}^\infty x^n/n$ on $(0,1)$ local uniform convergence suffices even though $\sup_{0<x<1} x^{n-1}=1$`},
+		{label: "an integrable bound on the parameter derivative alone guarantees the original integral is finite", yes: false, note: `$f(x,t)=1$ has zero derivative but infinite integral over $t\ge0$`},
+		{label: "every pointwise convergent series of continuous functions has a continuous sum", yes: false, note: `the series with partial sums $x^n$ on $[0,1]$ has a jump in its limit at $1$`},
 	})
 }
 
@@ -738,16 +738,16 @@ func baireStatementsProblem() generator.Problem {
 		{label: "Q is meager in R", yes: true, note: "Q is a countable union of singleton sets"},
 		{label: "a countable intersection of dense open sets is dense in a complete metric space", yes: true, note: "the standard formulation"},
 		{label: "the Baire category theorem holds for locally compact Hausdorff spaces", yes: true, note: "the second formulation"},
-		{label: "a complete metric space is not a countable union of closed sets with empty interior", yes: true, note: "the closed-set formulation"},
+		{label: "a nonempty complete metric space is not a countable union of closed sets with empty interior", yes: true, note: "the closed-set formulation"},
 		{label: "the complement of a meager set is comeager", yes: true, note: "this is the definition of comeager"},
 		{label: "the irrationals are comeager in R", yes: true, note: "their complement Q is meager"},
 		{label: "every metric space is a Baire space", yes: false, note: "Q with the usual metric is not Baire"},
 		{label: "Q is a Baire space", yes: false, note: "Q is meager in itself"},
-		{label: "a countable union of nowhere dense sets always has empty interior", yes: false, note: "Q is meager and dense in R"},
+		{label: "a countable union of nowhere dense sets always has empty interior", yes: false, note: "in Q the singletons are nowhere dense but their union is all of Q, which is open in itself"},
 		{label: "R is meager in itself", yes: false, note: "R is a Baire space"},
 		{label: "the irrationals are meager in R", yes: false, note: "the irrationals are comeager"},
-		{label: "every Baire space is complete", yes: false, note: "local compactness also gives Baire spaces"},
-		{label: "a countable union of closed sets is closed", yes: false, note: "countable unions of closed sets need not be closed"},
+		{label: "every Baire metric space is complete in its given metric", yes: false, note: "the open interval (0,1) is locally compact but incomplete in the usual metric"},
+		{label: "Q is nowhere dense in R", yes: false, note: "its closure is R, which has nonempty interior"},
 		{label: "the Baire category theorem requires compactness", yes: false, note: "completeness or local compactness is enough"},
 	})
 }

@@ -336,7 +336,7 @@ func recomputeIndependent(t *testing.T, facts map[string]string) string {
 		return intAnswer(gi("n") * gi("n"))
 	case "cstar_poly_sup_norm":
 		a, b := gi("a"), gi("b")
-		return refRound2String(float64(a*a) / float64(4*b))
+		return quadraticGridNorm(a, b)
 	case "gn_norm_max_values":
 		return intAnswer(refMaxAbs(gi("a"), gi("b"), gi("c")))
 	case "gn_maximal_ideal_codim":
@@ -567,6 +567,52 @@ func recomputeIndependent(t *testing.T, facts map[string]string) string {
 	}
 	t.Fatalf("unknown functional analysis kind %q", kind)
 	return ""
+}
+
+// At t=j/(2b) the value is (2aj-j^2)/(4b). This grid contains both
+// endpoints and the only stationary point, so its largest magnitude is exact.
+func quadraticGridNorm(a, b int) string {
+	peak := 0
+	for j := 0; j <= 2*b; j++ {
+		peak = max(peak, refAbs(2*a*j-j*j))
+	}
+	cents := (100*peak + 2*b) / (4 * b)
+	return fmt.Sprintf("%d.%02d", cents/100, cents%100)
+}
+
+func TestCStarNormFromPrintedQuadratic(t *testing.T) {
+	t.Setenv("GODEBUG", "randseednop=0")
+	reg := generator.NewRegistry()
+	Register(reg)
+	coefficients := regexp.MustCompile(`f\(t\)=a t-b t\^2.*a=(\d+).*b=(\d+)`)
+	seen := make(map[[2]int]bool)
+	for i := 1; i <= 2000; i++ {
+		p, err := reg.GenerateContext("fa.banach_algebras.cstar_algebra", generator.GeneratorContext{Seed: int64(i), KPOrdinal: 3})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := coefficients.FindStringSubmatch(p.Question)
+		if m == nil || !strings.Contains(p.Question, "[0,1]") {
+			t.Fatalf("cannot identify quadratic on [0,1] in %q", p.Question)
+		}
+		a, _ := strconv.Atoi(m[1])
+		b, _ := strconv.Atoi(m[2])
+		if a <= 0 || b <= 0 || a >= 2*b {
+			t.Fatalf("invalid vertex in %q", p.Question)
+		}
+		want := quadraticGridNorm(a, b)
+		if p.Answer != want || !strings.Contains(p.Explanation, want) || !strings.Contains(p.Explanation, fmt.Sprintf("f(1)=%d", a-b)) {
+			t.Fatalf("%s: want norm %s with f(1)=%d, got %s: %s", p.Question, want, a-b, p.Answer, p.Explanation)
+		}
+		seen[[2]int{a, b}] = true
+	}
+	for b := 1; b <= 10; b++ {
+		for a := 1; a <= 14 && a < 2*b; a++ {
+			if !seen[[2]int{a, b}] {
+				t.Errorf("missed a=%d b=%d", a, b)
+			}
+		}
+	}
 }
 
 func TestFuncAnalysisAnswersRecomputeFromFacts(t *testing.T) {

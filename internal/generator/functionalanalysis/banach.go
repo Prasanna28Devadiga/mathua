@@ -276,9 +276,12 @@ func genCStarAlgebra(kp int) generator.Problem {
 		if a >= 2*b {
 			a = 2*b - 1
 		}
-		ans := fmt2(float64(a*a) / float64(4*b))
-		q := fmt.Sprintf("In the C-star algebra $C([0,1])$ consider $f(t)=a t-b t^2$ with $a=%d$ and $b=%d$, where $0<a<2b$. Compute the supremum norm of $f$ rounded to two decimal places.", a, b)
-		ex := fmt.Sprintf("The maximum of $a t-b t^2$ occurs at $t=a/(2b)=%d/%d$ and has value $a^2/(4b)=%d/%d$, which rounds to %s.", a, 2*b, a*a, 4*b, ans)
+		// Scale before dividing so ties like 169/40 round up, not down.
+		numerator := max(a*a, 4*b*absInt(a-b))
+		cents := math.Round(float64(100*numerator) / float64(4*b))
+		ans := fmt.Sprintf("%.2f", cents/100)
+		q := fmt.Sprintf("In the C-star algebra $C([0,1])$ consider $f(t)=a t-b t^2$ with $a=%d$ and $b=%d$, where $0<a<2b$. Compute the supremum norm of $f$ rounded to two decimal places (round ties up).", a, b)
+		ex := fmt.Sprintf("The concave quadratic has maximum $f(%d/%d)=%d/%d$ and its minimum is at an endpoint. Since $f(0)=0$ and $f(1)=%d$, the supremum norm is $\\max(%d/%d,|%d|)$, which rounds to %s.", a, 2*b, a*a, 4*b, a-b, a*a, 4*b, a-b, ans)
 		return mkProblem("cstar_poly_sup_norm", kp, q, ans, ex, map[string]int{"a": a, "b": b})
 	}
 }

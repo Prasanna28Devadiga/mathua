@@ -1,10 +1,10 @@
 # The Sequential Criterion
 
-**Sequential criterion:** a function has limit L at a point exactly when, for every sequence approaching that point but never equal to it, the corresponding sequence of function values approaches L.
+**Sequential criterion:** let $a$ be an accumulation point of a real function's domain. Then $\lim_{x\to a}f(x)=L$ exactly when $f(x_n)\to L$ for every sequence of domain points $x_n\to a$ with $x_n\ne a$ for all $n$.
 
 ## Reduction to sequences
 
-The sequential criterion converts a statement about a limit at a point into a statement about limits of sequences. It says the limit of the function is L exactly when every sequence of inputs approaching the point, with no term equal to the point, produces a sequence of outputs approaching L. This lets every theorem about limits of sequences be transferred to limits of functions, and it is the standard way to prove that a candidate is not the limit.
+To test a limit at an accumulation point $a$, take domain points $x_n\ne a$ tending to $a$. To prove the limit, show that every such sequence gives the same output limit. To disprove a particular candidate, a single sequence can suffice.
 
 ## Proving a limit fails
 
@@ -12,7 +12,7 @@ The contrapositive is the workhorse for showing a limit does not exist. Exhibit 
 
 ## Continuity at a point
 
-The same criterion describes continuity: a function is continuous at a point when the limit there equals the value of the function at the point, and by the sequential criterion this happens exactly when every sequence approaching the point is mapped to a sequence approaching the value. So continuity is the statement that the function commutes with the passage to the limit along sequences. This sequential view of continuity is often easier to apply than the epsilon-delta definition and is used to prove the algebra of continuity.
+For continuity at a domain point $a$, test every sequence in the domain converging to $a$, this time allowing terms equal to $a$. The outputs must converge to $f(a)$. At an isolated point every such sequence is eventually constant, so continuity is automatic.
 
 ## Theorem (Sequential compactness equals compactness in metric spaces)
 
@@ -20,7 +20,11 @@ A metric space $X$ is compact if and only if every sequence in $X$ has a converg
 
 ## Proof
 
-Compact implies sequentially compact: if $(x_n)$ has no convergent subsequence then no point is a cluster point, so every $x$ has a ball containing $x_n$ for only finitely many $n$; these balls cover $X$, and a finite subcover would contain only finitely many of the terms, a contradiction. Conversely, suppose every sequence has a convergent subsequence and let $\{U_i\}$ be an open cover with no finite subcover. Build $x_n$ with the ball $B(x_n, 1/n)$ not contained in any single $U_i$: possible because otherwise finitely many $1/n$-balls would cover $X$ and each would sit inside some $U_i$. A convergent subsequence has a limit $x \in U_j$, and for large $k$ the ball $B(x_{n_k}, 1/n_k)$ lies inside $U_j$, contradicting the choice. So every open cover has a finite subcover.
+Suppose $X$ is compact and $(x_n)$ has no convergent subsequence. Every $x\in X$ has an open ball containing only finitely many terms: otherwise choose successively later terms within $1/k$ of $x$. These balls cover $X$, but a finite subcover could contain only finitely many terms, a contradiction.
+
+Conversely, suppose every sequence has a convergent subsequence. For each $r>0$, finitely many open balls of radius $r$ cover $X$. Otherwise one could repeatedly choose a point outside all previously chosen balls, producing a sequence whose distinct terms are at least $r$ apart.
+
+If an open cover had no finite subcover, for each $n$ some ball $B(x_n,1/n)$ would lie in no single member of the cover. Otherwise the finite ball cover just proved would give a finite subcover. Take a subsequence $x_{n_k}\to x$ and a member containing $B(x,\varepsilon)$ for some $\varepsilon>0$. For large $k$, $d(x_{n_k},x)+1/n_k<\varepsilon$, placing the entire ball $B(x_{n_k},1/n_k)$ inside that member, a contradiction.
 
 ## Worked example
 
@@ -38,11 +42,13 @@ Show $[0,1]$ is sequentially compact directly.
 
 ### Counterexample
 
-The equivalence is false outside metric spaces. In $\{0,1\}^{[0,1]}$ with the product topology, the space is compact by Tychonoff, but the sequence of coordinate functions $x \mapsto x(n)$ has no convergent subsequence, because any two distinct coordinates differ somewhere. Compactness and sequential compactness separate in the absence of a metric.
+The equivalence can fail outside metric spaces. Index the coordinates of $X=\{0,1\}^{\mathcal{P}(\mathbb{N})}$ by all subsets of the natural numbers. This product of compact discrete spaces is compact by Tychonoff's theorem. Define $x_n\in X$ by $x_n(S)=1$ if $n\in S$ and $0$ otherwise.
+
+Given any subsequence $(x_{n_k})$, choose the coordinate $S=\{n_{2k}:k\ge1\}$. Then $x_{n_k}(S)$ alternates between $0$ and $1$. Convergence in the product would imply convergence in this coordinate, so no subsequence converges.
 
 ### Common mistake
 
-A common mistake when working with The sequential criterion is to skip the step "Take a sequence approaching the point" and treat the result as automatic. Work that step explicitly and check each condition before simplifying or evaluating the answer.
+For a limit at $a$, do not test the constant sequence $x_n=a$. A function equal to zero off $a$ and one at $a$ has limit zero there, but it is not continuous there. For continuity the value at $a$ does matter.
 
 ## Related concepts
 

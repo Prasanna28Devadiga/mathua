@@ -95,7 +95,10 @@ func (g *w5RARemainingGen) Generate(ctx generator.GeneratorContext) (p generator
 }
 
 var w5PureNumber = regexp.MustCompile(`\\\((-?\d+)\\\)`)
-var w5UnitCoefficient = regexp.MustCompile(`(^|[^0-9])1 ([a-zA-Z])`)
+
+// Only a single-letter variable can carry a unit coefficient. Keep the
+// number in prose such as "constant 1 on" and "bounded by 1 and".
+var w5UnitCoefficient = regexp.MustCompile(`(^|[^0-9])1 ([a-zA-Z])\b`)
 var w5UnitParen = regexp.MustCompile(`(^|[^0-9])1\(`)
 
 // w5Clean removes presentation artefacts that are not part of the mathematics:
@@ -271,24 +274,29 @@ func w5LebesgueIntegral(kp int) generator.Problem {
 	}
 }
 
+func w5IndicatorLimit(kp int, theorem string) generator.Problem {
+	lo := w5RR(1, 9)
+	hi := lo + w5RR(2, 11)
+	q := fmt.Sprintf(`On \([%d,%d]\) let \(f_n=\mathbf{1}_{[%d,%d-1/n]}\) for \(n=1,2,\ldots\). Use %s convergence to find the limit of the integrals of \(f_n\). (enter a number)`, lo, hi, lo, hi, theorem)
+	ex := fmt.Sprintf(`The indicators increase to the indicator of \([%d,%d)\). They are bounded by 1 on this finite interval. By %s convergence the limit is the length \(%d-%d=%d\).`, lo, hi, theorem, hi, lo, hi-lo)
+	return w5R(kp, q, strconv.Itoa(hi-lo), ex, map[string]string{"lo": strconv.Itoa(lo), "hi": strconv.Itoa(hi)})
+}
+
 func w5MonotoneConvergence(kp int) generator.Problem {
 	f := map[string]string{}
 	switch kp {
 	case 1:
 		c := w5RR(1, 12)
 		w5RI(f, "limit", c)
-		return w5R(kp, fmt.Sprintf("An increasing sequence of functions converges pointwise to the constant %d on a set of measure 1. What is the limit of the integrals? (enter a number)", c), strconv.Itoa(c),
+		return w5R(kp, fmt.Sprintf("An increasing sequence of nonnegative measurable functions converges pointwise to the constant %d on a set of measure 1. What is the limit of the integrals? (enter a number)", c), strconv.Itoa(c),
 			fmt.Sprintf("Monotone convergence gives the integral of the limit, \\(%d\\cdot1=%d\\).", c, c), f)
 	case 2:
-		n := w5RR(2, 11)
-		w5RI(f, "n", n)
-		return w5R(kp, fmt.Sprintf("The indicators \\(1_{[0,1-1/%d]}\\) increase to \\(1_{[0,1]}\\). What is the limit of their integrals? (enter a number)", n), "1",
-			"The limiting indicator is 1 on [0,1], whose integral is 1. The answer is 1.", f)
+		return w5IndicatorLimit(kp, "monotone")
 	default:
 		c, m := w5RR(1, 5), w5RR(1, 5)
 		w5RI(f, "value", c)
 		w5RI(f, "measure", m)
-		return w5R(kp, fmt.Sprintf("Functions increasing to the constant %d on a set of measure %d have integrals tending to what value? (enter a number)", c, m), strconv.Itoa(c*m),
+		return w5R(kp, fmt.Sprintf("Nonnegative measurable functions increasing to the constant %d on a set of measure %d have integrals tending to what value? (enter a number)", c, m), strconv.Itoa(c*m),
 			fmt.Sprintf("The limit integral is \\(%d\\cdot%d=%d\\).", c, m, c*m), f)
 	}
 }
@@ -318,20 +326,18 @@ func w5DominatedConvergence(kp int) generator.Problem {
 	f := map[string]string{}
 	switch kp {
 	case 1:
-		c := w5RR(1, 12)
+		c, length := w5RR(1, 12), w5RR(2, 6)
 		w5RI(f, "limit", c)
-		return w5R(kp, fmt.Sprintf("Functions \\(f_n\\) converge pointwise to the constant %d on \\([0,1]\\) and are dominated by an integrable function. What is the limit of their integrals? (enter a number)", c), strconv.Itoa(c),
-			fmt.Sprintf("Dominated convergence gives the integral of the limit, \\(%d\\cdot1=%d\\).", c, c), f)
+		w5RI(f, "length", length)
+		return w5R(kp, fmt.Sprintf(`Measurable functions \(f_n\) converge pointwise to the constant %d on \([0,%d]\) and are dominated by a single integrable function. What is the limit of their integrals? (enter a number)`, c, length), strconv.Itoa(c*length),
+			fmt.Sprintf(`Dominated convergence gives the integral of the limit, \(%d\cdot%d=%d\).`, c, length, c*length), f)
 	case 2:
 		g := w5RR(1, 8)
 		w5RI(f, "bound", g)
-		return w5R(kp, fmt.Sprintf("If \\(|f_n|\\le g\\) and \\(\\int g=%d\\), what is the largest possible value of \\(\\int|f_n|\\)? (enter a number)", g), strconv.Itoa(g),
-			fmt.Sprintf("The bound gives \\(\\int|f_n|\\le\\int g=%d\\).", g), f)
+		return w5R(kp, fmt.Sprintf(`For measurable \(f_n\) and integrable \(g\) with \(|f_n|\le g\) and \(\int g=%d\), what is the largest possible value of \(\int|f_n|\)? (enter a number)`, g), strconv.Itoa(g),
+			fmt.Sprintf(`The bound gives \(\int|f_n|\le\int g=%d\). Taking \(f_n=g\) attains equality.`, g), f)
 	default:
-		n := w5RR(2, 11)
-		w5RI(f, "n", n)
-		return w5R(kp, fmt.Sprintf("The functions \\(1_{[0,1-1/%d]}\\) are dominated by 1 and converge to 1. What is the limit of their integrals? (enter a number)", n), "1",
-			"The limit function is 1 on [0,1], whose integral is 1. The answer is 1.", f)
+		return w5IndicatorLimit(kp, "dominated")
 	}
 }
 

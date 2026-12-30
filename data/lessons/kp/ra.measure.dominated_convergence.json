@@ -3,27 +3,27 @@
     "label": "Limit of integrals",
     "section": "Limit of integrals",
     "subgoals": [
-      "Write the governing relation for the dominated convergence theorem",
-      "Substitute the given values in the limit of integrals step",
-      "Simplify and state the limit of integrals result"
+      "Identify the almost everywhere limit",
+      "Check for a single integrable bound",
+      "Integrate the limit over the given interval"
     ]
   },
   {
     "label": "The dominating function",
     "section": "The dominating function",
     "subgoals": [
-      "Write the governing relation for the dominated convergence theorem",
-      "Substitute the given values in the dominating function step",
-      "Simplify and state the dominating function result"
+      "Bound the absolute value of every term",
+      "Integrate the bound",
+      "Give an example attaining equality"
     ]
   },
   {
     "label": "Indicator sequence",
     "section": "Indicator sequence",
     "subgoals": [
-      "Write the governing relation for the dominated convergence theorem",
-      "Substitute the given values in the indicator sequence step",
-      "Simplify and state the indicator sequence result"
+      "Find the union of the expanding intervals",
+      "Check whether the right endpoint belongs",
+      "Use domination to obtain the limiting length"
     ]
   }
 ]

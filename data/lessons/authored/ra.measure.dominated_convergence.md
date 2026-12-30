@@ -1,28 +1,22 @@
 # The dominated convergence theorem
 
-The dominated convergence theorem lets a limit pass through an integral when a single integrable function dominates the sequence.
-
-This lesson develops The dominated convergence theorem in real analysis. It brings together Limit of integrals, The dominating function and Indicator sequence and connects the key steps through worked examples and checks. Use the definitions and conditions in each section before working the practice problems.
+A pointwise limit can miss area carried by a moving spike. The dominated convergence theorem rules this out when one integrable bound controls every term.
 
 ## Limit of integrals
 
-If the functions converge pointwise and are dominated by an integrable function, the integrals converge to the integral of the limit. The dominating function prevents mass from escaping.
+Suppose measurable functions $f_n$ converge almost everywhere to a measurable function $f$ and $|f_n|\le g$ almost everywhere for every $n$, with $g$ integrable. Then $\lim_n\int f_n=\int f$. For example, if the limit is the constant $3$ on $[0,4]$ under these hypotheses, the limiting integral is $3\cdot 4=12$.
 
 ## The dominating function
 
-A bound on the absolute values of the functions gives a bound on the absolute values of their integrals. The bound is the integral of the dominating function. This is the key estimate.
+The bound must be independent of $n$. It gives $\left|\int f_n\right|\le\int |f_n|\le\int g$, with equality for $f_n=g$. To find a bound for $f_n(x)=nx/(1+n^2x^2)$ on $[0,1]$, expand $(nx-1)^2\ge0$. This gives $2nx\le 1+n^2x^2$, so the integrable constant $1/2$ works for every $n$.
 
 ## Indicator sequence
 
-Indicators of expanding intervals converge to the indicator of the union. The constant function 1 dominates them. The limit of the integrals is the measure of the union.
-
-The three sections form one chain. The first names the object, the second performs the computation and the third reads the result in context. Practice asks one family from each section, so the three moves stay connected.
-
-A complete answer names the relation, substitutes the given values and states the result in the language of the problem. Where a second method is available, compare the two results before moving on.
+On $[2,5]$ let $f_n=\mathbf{1}_{[2,5-1/n]}$ for $n\ge1$. Every $x<5$ in the domain eventually belongs to the interval, but $5$ never does. The pointwise limit is the indicator of $[2,5)$. The constant $1$ dominates the sequence and has finite integral on this domain. Thus the integrals tend to $5-2=3$, as the lengths $3-1/n$ confirm.
 
 ## Theorem (Dominated convergence theorem)
 
-Let $f_n \to f$ pointwise almost everywhere with $|f_n| \le g$ for an integrable $g$. Then $\int f_n \to \int f$.
+On a measure space, let $f_n$ and $f$ be real-valued measurable functions with $f_n\to f$ almost everywhere. Suppose $|f_n|\le g$ almost everywhere for each $n$ and $g$ is integrable. Then $|f|\le g$ almost everywhere, so all these functions are integrable and $\int f_n\to\int f$.
 
 ## Proof
 
@@ -44,15 +38,15 @@ Compute $\lim_n \int_0^1 \frac{n x}{1 + n^2 x^2}\,dx$.
 
 ### Counterexample
 
-A dominating integrable function cannot be dropped. On $(0,1)$ let $f_n = n\mathbf{1}_{(0,1/n)}$, which converges pointwise to 0 while every integral is 1. The least dominating function is essentially $1/x$, which is not integrable, so the theorem does not apply and the conclusion is false.
+Pointwise convergence alone does not suffice. On $(0,1)$ let $f_n=n\mathbf{1}_{(0,1/n)}$. Then $f_n\to0$ pointwise but every integral is $1$. Any common bound $g$ must be at least $n$ almost everywhere on $(1/(n+1),1/n)$. Summing over these disjoint intervals gives $\int g\ge\sum_{n\ge1}1/(n+1)=\infty$.
 
 ## Definition
 
-If the functions converge pointwise and are dominated by an integrable function, the integrals converge to the integral of the limit.
+An integrable dominating function for $(f_n)$ is a single integrable $g$ with $|f_n|\le g$ almost everywhere for every $n$.
 
 ### Common mistake
 
-A common mistake when working with The dominated convergence theorem is to skip the step "Write the governing relation for the dominated convergence theorem" and treat the result as automatic. Work that step explicitly and check each condition before simplifying or evaluating the answer.
+Bounding the integrals of $|f_n|$ is not the same as bounding the functions by a single integrable $g$. The spikes above have uniformly bounded integrals but no such $g$.
 
 ## Related concepts
 

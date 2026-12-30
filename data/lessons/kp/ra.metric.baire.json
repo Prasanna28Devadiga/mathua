@@ -21,9 +21,9 @@
     "label": "Consequences",
     "section": "Consequences",
     "subgoals": [
-      "Apply it to the real line",
-      "Show generic functions are nowhere continuous",
-      "Prove a dense set of well-behaved points exists"
+      "Write the rationals as a union of singletons",
+      "Express the irrationals as an intersection of dense open sets",
+      "Use Baire to prove the intersection is dense"
     ]
   }
 ]

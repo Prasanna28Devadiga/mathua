@@ -4,8 +4,8 @@
     "section": "Which interchanges need care",
     "subgoals": [
       "Identify the two operations",
-      "Ask whether they commute",
-      "Demand more than pointwise convergence"
+      "Compare the derivative of the limit with the limit of derivatives",
+      "Test uniform convergence of the functions alone"
     ]
   },
   {
@@ -21,9 +21,9 @@
     "label": "Differentiating a series",
     "section": "Differentiating a series",
     "subgoals": [
-      "Form the series of derivatives",
-      "Require its uniform convergence",
-      "Apply the mean value theorem to pass the derivative through"
+      "Check convergence of the series at one point",
+      "Test uniform convergence of the derivative series on compact subintervals",
+      "Apply the mean value theorem to differences of partial sums"
     ]
   }
 ]

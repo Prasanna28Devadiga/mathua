@@ -1,26 +1,30 @@
 # Baire's Category Theorem
 
-**Baire category theorem:** a complete metric space cannot be written as a countable union of nowhere dense sets, so it is of the second category in itself.
+**Baire category theorem:** no nonempty open subset of a complete metric space can be covered by countably many nowhere dense sets. For example, deleting the rationals from an open interval still leaves a point in every smaller open interval.
 
 ## Nowhere dense and meagre
 
-A set is nowhere dense when the closure of its interior is empty, so it is small in the sense that it cannot fill up any ball. A set is meagre, or of the first category, when it is a countable union of nowhere dense sets. The Baire category theorem says that a complete metric space is not meagre in itself: it cannot be covered by countably many nowhere dense sets. The theorem is an existence statement in disguise, because if a space cannot be meagre, then any countable union of closed sets with empty interior must fail to be the whole space.
+A set $E$ in a metric space $X$ is **nowhere dense** if the interior of its closure is empty: $\operatorname{int}_X(\overline E)=\varnothing$. Equivalently, every nonempty open set contains a nonempty open set disjoint from $\overline E$.
+
+A **meagre** set is a countable union of nowhere dense sets. In $\mathbb{R}$ each singleton is closed with empty interior, so $\mathbb{Q}$ is meagre. But $\mathbb{Q}$ is not nowhere dense: $\overline{\mathbb{Q}}=\mathbb{R}$.
 
 ## The nested-ball proof
 
-The proof assumes a countable cover by nowhere dense sets and builds nested closed balls, each chosen to avoid the previous set entirely and with radius halved. The balls are nested with radii shrinking to zero, so in a complete space their intersection is a single point by the nested ball property. That point lies in no set of the cover, contradicting the assumption that the cover is everything. The trick is to use completeness exactly where shrinking closed balls guarantee a common point.
+Suppose we have a list of nowhere dense sets in a complete metric space. Start in a nonempty open set. Choose a closed ball there that misses the closure of the first set. At each subsequent step $n$, choose a closed ball inside the previous ball's interior that misses the closure of the $n$-th set. We can always choose the radius positive and less than $1/n$ because the available region is open and nonempty. The centers form a Cauchy sequence. Completeness gives a limit in every ball, hence a point of the original open set missed by the whole list.
 
 ## Consequences
 
-The theorem shows that the reals cannot be a countable union of nowhere dense sets, and it proves the existence of functions that are continuous nowhere, since the functions continuous at some point form a meagre set while the whole space of functions is complete. It is also the standard tool for proving that the pointwise limit of continuous functions has a point of continuity, and for showing that various sets defined by generic behaviour are dense. Each use converts the impossibility of a meagre cover into a positive existence result.
+Enumerate the rationals as $q_1,q_2,\ldots$. Each $\mathbb{R}\setminus\{q_n\}$ is open and dense. Their intersection, the set of irrationals, is dense by Baire: every nonempty open interval contains a point outside all the singletons. The irrationals are also **comeagre**, meaning their complement is meagre.
 
 ## Theorem (Baire category theorem)
 
-A complete metric space is not the union of countably many nowhere dense sets.
+A **Baire space** is one in which every countable intersection of dense open sets is dense. Every complete metric space is a Baire space. In particular, a nonempty complete metric space is not meagre in itself.
 
 ## Proof
 
-Let $F_n$ be closed with empty interior and suppose $X = \bigcup_n F_n$. Build nested closed balls $B(x_n, r_n)$ with $r_n < 1/n$ and $B(x_n, r_n) \cap F_n = \emptyset$: given $B(x_{n-1}, r_{n-1})$, its interior is nonempty and $F_n$ has empty interior, so choose $x_n$ in the interior outside $F_n$ and $r_n$ small enough that the ball misses $F_n$ and lies inside the previous one. The balls are nested with radii to zero, so by completeness their intersection contains a point $x$. Since $x \in B(x_n, r_n)$ and that ball misses $F_n$, we have $x \notin F_n$ for every $n$, contradicting the assumed cover.
+Let $U$ be nonempty and open and let $G_1,G_2,\ldots$ be dense open sets. The nonempty open set $U\cap G_1$ contains a closed ball $C_1$ of positive radius less than $1$. Inductively, $\operatorname{int}(C_{n-1})\cap G_n$ is nonempty and open, so it contains a closed ball $C_n$ with center $x_n$ and radius $0<r_n<1/n$.
+
+For $m\ge n$ both centers lie in $C_n$, so $d(x_m,x_n)\le 2r_n$. Completeness gives a limit $x$. Each $C_n$ is closed and contains the tail, so $x\in U\cap\bigcap_n G_n$. Taking $G_n=X\setminus\overline{E_n}$ for nowhere dense $E_n$ produces a point outside their union.
 
 ## Worked example
 
@@ -34,16 +38,16 @@ Use Baire to show $\mathbb{R}$ is uncountable.
 
 **Answer.** $\mathbb{R}$ is uncountable, with a proof independent of the diagonal argument.
 
-**Check.** Single points are nowhere dense because their closure is themselves and their interior is empty, which is exactly the hypothesis the theorem needs.
+**Check.** Singletons have empty interior in $\mathbb{R}$ because every open interval contains more than one point. A singleton in a discrete space is open, so the same argument would fail there.
 
 ### Counterexample
 
-Completeness is essential, and the rationals show it. $\mathbb{Q}$ is a countable union of singletons $\{q_n\}$, each closed in $\mathbb{Q}$ with empty interior, so $\mathbb{Q}$ is meagre in itself. The same cover exists in $\mathbb{R}$ but does not cover it, which is the whole content of the theorem.
+The conclusion can fail without completeness. In $\mathbb{Q}$ with the usual metric, each singleton is closed with empty interior. Their countable union is the entire space, so $\mathbb{Q}$ is meagre in itself. In contrast, the open interval $(0,1)$ with its usual metric is incomplete but is a Baire space: the nested-ball construction can start with a closed interval contained in $(0,1)$ and use completeness of $\mathbb{R}$.
 
 ### Common mistake
 
-A common mistake when working with Baire's category theorem is to skip the step "Define nowhere dense and meagre" and treat the result as automatic. Work that step explicitly and check each condition before simplifying or evaluating the answer.
+An empty interior alone does not make a set nowhere dense. Take the closure first: even a set with no interval in it, such as $\mathbb{Q}$, can be dense.
 
 ## Related concepts
 
-This lesson builds on Completeness and applies them to Baire's category theorem.
+The proof uses completeness to turn a sequence of shrinking balls into a point that avoids the proposed cover.

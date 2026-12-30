@@ -1,26 +1,38 @@
 # Interchange of Limits
 
-**Interchange of limits:** the passage of a limit through a derivative, an integral or a second limit; it is valid under uniform convergence and fails in general without it.
+**Interchange of limits:** when can we integrate or differentiate a limit by first applying the operation to each function? The answer depends on the operation and on the domain.
 
 ## Which interchanges need care
 
-Many operations in analysis are themselves limits, and asking whether two limits can be taken in either order is asking whether they commute. Differentiation is the delicate one: the derivative of the limit need not be the limit of the derivatives, even when the functions converge everywhere. Integration and continuity are more forgiving under uniform convergence. The general lesson is that an interchange of limits needs a hypothesis stronger than pointwise convergence, and uniform convergence supplies it for integrals, continuity and, with the derived series, for differentiation.
+Consider $f_n(x)=\sin(nx)/n$. Since $|f_n(x)|\le 1/n$, the functions converge uniformly to zero. Yet $f_n'(0)=1$ for every $n$, while the derivative of the limit is zero. Uniform convergence of the functions can justify integration on a bounded interval without justifying differentiation.
 
 ## Interchanging the integral
 
-If a sequence of integrable functions converges uniformly on a closed bounded interval, then the integrals converge to the integral of the limit. The reason is that the error between each function and the limit is bounded by the uniform error over the whole interval, and the integral of a constant over a bounded interval is the constant times the length. Pointwise convergence gives no such bound, so the limit of the integrals can differ from the integral of the limit, and the standard counterexample is a tall narrow spike sliding toward an endpoint.
+If integrable functions $f_n$ converge uniformly to $f$ on $[a,b]$, then $f$ is integrable and $|\int_a^b f_n-\int_a^b f|\le (b-a)\sup_{[a,b]}|f_n-f|\to0$. Finite length matters for this estimate. On $[0,\infty)$ the functions $e^{-x/n}/n$ tend uniformly to zero but each has integral $1$.
 
 ## Differentiating a series
 
-To differentiate a series of functions term by term, it is not enough that the original series converge uniformly; the series of derivatives must converge uniformly. When it does, the derivative of the sum is the sum of the derivatives, because the mean value theorem lets the difference quotient of the original series be controlled by the derived series. This is the cleanest hypothesis for differentiating a power series inside its radius, and it is why power series behave so well.
+Suppose $S_n$ are differentiable on $[a,b]$, converge at one point $x_0$ and have derivatives converging uniformly to $g$ on $[a,b]$. Then $S_n$ converge uniformly to a function $S$ with $S'=g$ on $(a,b)$. To differentiate a series, apply this test to its partial sums. Without convergence at $x_0$, the constants $S_n(x)=n$ would pass the derivative test but have no finite limit.
+
+The mean value theorem bounds $|S_n(x)-S_m(x)|$ by $|S_n(x_0)-S_m(x_0)|+(b-a)\sup|S_n'-S_m'|$. Both terms tend to zero, giving uniform convergence. At an interior point $x$, apply the same theorem to $S_n-S_m$ between $x$ and $x+h$. Letting $m\to\infty$ shows the difference quotients of $S_n$ and $S$ differ by at most $\sup|S_n'-g|$. Write $D_h S(x)=[S(x+h)-S(x)]/h$. Thus
+
+$$|D_h S(x)-g(x)|\le 2\sup|S_n'-g|+|D_h S_n(x)-S_n'(x)|.$$
+
+Choose $n$ large to make the first term small, then choose $h$ small for that fixed $n$. This proves $S'(x)=g(x)$.
+
+This is a sufficient test, not a requirement of uniform convergence on the entire domain. On $(0,1)$ the series $\sum_{n=1}^\infty x^n/n$ can be differentiated on every compact subinterval. There the derivative series $\sum_{n=1}^\infty x^{n-1}$ converges uniformly by geometric comparison. It is not uniformly convergent on $(0,1)$ because the supremum of each term is $1$.
 
 ## Theorem (Differentiation under the integral sign)
 
-Let $f(x,t)$ and $\partial f/\partial x$ be continuous on $[a,b] \times I$ with $I$ an interval, and suppose $|\partial f/\partial x| \le g(t)$ with $\int_I g < \infty$. Then $F(x) = \int_I f(x,t)\,dt$ is differentiable with $F'(x) = \int_I \frac{\partial f}{\partial x}(x,t)\,dt$.
+Let $I$ be an interval and let $f(x,t)$ and $\partial_x f(x,t)$ be continuous on $[a,b]\times I$. Assume $f(x_0,\cdot)$ is integrable for some $x_0\in[a,b]$ and $|\partial_x f(x,t)|\le g(t)$ for one integrable $g$ on $I$. Then $F(x)=\int_I f(x,t)\,dt$ is finite on $[a,b]$ and for $a<x<b$,
+
+$$F'(x)=\int_I \partial_x f(x,t)\,dt.$$
 
 ## Proof
 
-For $h \ne 0$, $\frac{F(x+h) - F(x)}{h} = \int_I \frac{f(x+h,t) - f(x,t)}{h}dt$. By the mean value theorem the integrand equals $\frac{\partial f}{\partial x}(\xi_h, t)$ for some point between $x$ and $x+h$, bounded by $g(t)$ uniformly in $h$. As $h \to 0$ it converges pointwise to $\frac{\partial f}{\partial x}(x,t)$, so dominated convergence justifies passing the limit inside the integral.
+The mean value theorem gives $|f(x,t)|\le |f(x_0,t)|+(b-a)g(t)$, so $F$ exists. This step matters: $f(x,t)=1$ on $I=[0,\infty)$ has zero derivative but infinite integral.
+
+For $h\ne0$ small enough, the difference quotient of $F$ is the integral of $[f(x+h,t)-f(x,t)]/h$. The mean value theorem bounds this integrand in absolute value by $g(t)$. It tends pointwise to $\partial_x f(x,t)$, so dominated convergence permits taking the limit inside the integral.
 
 ## Worked example
 
@@ -28,9 +40,9 @@ Compute $F(x) = \int_0^{\infty} e^{-xt}\,dt$ for $x > 0$ and differentiate.
 
 **Step 1.** The integral is $1/x$, so $F'(x) = -1/x^2$.
 
-**Step 2.** Formally, $\int_0^\infty (-t)e^{-xt}dt$; check domination: $t e^{-xt} \le t e^{-\delta t}$ for $x \ge \delta$, which is integrable.
+**Step 2.** Fix $x>0$ and choose $0<\delta<x$. In a neighborhood of $x$ with parameter $s\ge\delta$, the absolute derivative $te^{-st}$ is bounded by the integrable function $te^{-\delta t}$.
 
-**Step 3.** The computed integral is $\int_0^\infty t e^{-xt}dt = 1/x^2$, matching.
+**Step 3.** Substitution $u=xt$ and integration by parts give $\int_0^\infty (-t)e^{-xt}\,dt=-x^{-2}\int_0^\infty ue^{-u}\,du=-1/x^2$.
 
 **Answer.** $F'(x) = -1/x^2$, as the theorem predicts.
 
@@ -38,11 +50,13 @@ Compute $F(x) = \int_0^{\infty} e^{-xt}\,dt$ for $x > 0$ and differentiate.
 
 ### Counterexample
 
-Without domination the interchange can fail. Consider $f(x,t) = \frac{x}{x^2 + t^2}$ on $t \in [0,1]$ and near $x = 0$. Formally $\int_0^1 \frac{\partial f}{\partial x}dt$ evaluates to $\frac{1}{1+x^2}$ by direct differentiation of $\arctan(1/x)$, while $F(x) = \arctan(1/x)$ has derivative $-\frac{1}{1+x^2}$ for $x \ne 0$; the sign discrepancy shows the derivative integral does not equal $F'$ when a dominating function fails to exist as $t \to 0$.
+On $[-1,1]\times[0,\infty)$ let $f(x,t)=x^3 e^{-x^2t}$. For $x\ne0$ its integral in $t$ is $x^3/x^2=x$. At $x=0$ the integral is zero. Thus $F(x)=x$ and $F'(0)=1$, but $\partial_x f(0,t)=0$ for every $t$.
+
+There is no common integrable bound near zero. In $\partial_x f=(3x^2-2x^4t)e^{-x^2t}$ set $x=1/\sqrt t$ for large $t$. The derivative is $1/(et)$, whose integral on any infinite tail diverges.
 
 ### Common mistake
 
-A common mistake when working with Interchange of limits is to skip the step "Identify the two operations" and treat the result as automatic. Work that step explicitly and check each condition before simplifying or evaluating the answer.
+Check signs before concluding that an interchange failed. For $x\ne0$, $\partial_x[x/(x^2+t^2)]=-\partial_t[t/(x^2+t^2)]$. Integrating from $t=0$ to $1$ gives $-1/(1+x^2)$, exactly the derivative of $\arctan(1/x)$. The original integrand is undefined at $(0,0)$.
 
 ## Related concepts
 

@@ -4,15 +4,15 @@
 
 ## The statement
 
-If a function is continuous on the closed interval from a to b, and y is any number between the values of the function at a and at b, then there is a point of the interval where the function equals y. In particular, if the two endpoint values have opposite signs, the function has a root in the interval. Continuity is essential: a function that jumps over the target value at a single point can have endpoint values straddling the target with no point where it is attained.
+Let $f$ be continuous on $[a,b]$ with $a<b$. Then $f$ takes every value between $f(a)$ and $f(b)$. If the endpoint values have strictly opposite signs, a root lies in $(a,b)$. An endpoint value of zero already gives a root, but does not guarantee an interior one. For example, $x^2-4$ vanishes at $2$ and is positive on $(2,3]$.
 
 ## Proof by bisection
 
-Suppose the function is below the target at the left end and above it at the right. Halve the interval; whichever half still has the function below at its left end and above at its right end is kept, and the other discarded. This produces nested closed bounded intervals of halving length. Their common point is the only candidate, and continuity there forces the value to equal the target, since the left endpoints have values below the target and the right endpoints have values above it and both kinds of endpoint converge to the common point.
+Suppose the function is below the target at the left endpoint and above it at the right. If the midpoint already gives the target, stop. Otherwise keep the half whose endpoint values still straddle the target. If this process continues indefinitely, the nested closed intervals have lengths tending to zero. Their endpoints approach a common point. By continuity the value there is both at most and at least the target, so it equals the target.
 
 ## Consequences
 
-The theorem is a root-finding and fixed-point theorem in disguise. It shows that every odd-degree polynomial has a real root, that a continuous function mapping an interval into itself has a fixed point when the endpoints are ordered suitably, and that the continuous image of an interval is again an interval. Its limitation is that it proves existence without locating the point, which is why the bisection method is run afterwards to approximate the root to a desired tolerance.
+Every odd-degree real polynomial has a real root, since its values at large negative and positive arguments have opposite signs. A continuous map $f:[a,b]\to[a,b]$ has a fixed point: $f(a)-a\ge0$ and $f(b)-b\le0$. If neither endpoint is fixed, the strict sign test gives an interior zero of $f(x)-x$.
 
 ## Theorem (Intermediate value theorem)
 
@@ -20,7 +20,7 @@ Let $f : [a,b] \to \mathbb{R}$ be continuous with $f(a) < \gamma < f(b)$. Then t
 
 ## Proof
 
-Let $S = \{x \in [a,b] : f(x) \le \gamma\}$, which is nonempty since $a \in S$ and bounded above by $b$, so $c = \sup S$ exists. By continuity $f(c) \le \gamma$: take $x_n \in S$ with $x_n \to c$, then $f(x_n) \le \gamma$ and $f(c) = \lim f(x_n) \le \gamma$. If $f(c) < \gamma$ then by continuity $f > \gamma$ is impossible nearby but $f(c + 1/n) > \gamma$ for large $n$ would contradict $c$ being an upper bound; precisely, continuity at $c$ gives a neighbourhood on which $f < \gamma$, which would place points above $c$ in $S$. Hence $f(c) = \gamma$.
+Let $S=\{x\in[a,b]: f(x)\le\gamma\}$. Since $a\in S$ and $b$ bounds $S$ above, $c=\sup S$ exists. Take $x_n\in S$ with $x_n\to c$. Continuity gives $f(c)=\lim_n f(x_n)\le\gamma$. Since $f(b)>\gamma$, we have $c<b$. If $f(c)<\gamma$, continuity would put points just to the right of $c$ in $S$, contradicting the upper bound. Thus $f(c)=\gamma$ and $c>a$ because $f(a)<\gamma$.
 
 ## Worked example
 
@@ -34,7 +34,7 @@ Show $x^3 + x - 1 = 0$ has a root in $(0,1)$.
 
 **Answer.** A root exists, numerically $c \approx 0.6823$.
 
-**Check.** $f(0.6823) = 0.3176 + 0.6823 - 1 = -0.0001$, and $f(0.6824)$ is positive, so the root is squeezed as claimed.
+**Check.** $f(0.6823)=-0.000066636233$ and $f(0.6824)=0.000173044224$, so the root lies between them.
 
 ### Counterexample
 
@@ -42,7 +42,7 @@ Continuity is essential. On $[0,1]$ let $f = 0$ for $x < 1/2$ and $f = 1$ for $x
 
 ### Common mistake
 
-A common mistake when working with The intermediate value theorem is to skip the step "Assume continuity on the closed interval" and treat the result as automatic. Work that step explicitly and check each condition before simplifying or evaluating the answer.
+Do not conclude that a function with positive values at both endpoints has no zeros. The strict sign test is sufficient, not necessary: $x^2$ is positive at both ends of $[-1,1]$ but vanishes at $0$.
 
 ## Related concepts
 
