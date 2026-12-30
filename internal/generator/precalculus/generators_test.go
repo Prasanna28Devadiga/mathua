@@ -143,27 +143,40 @@ func TestConicParabolaDoesNotEndWithAnEmptyExponent(t *testing.T) {
 	}
 }
 
-func TestConicEllipseKeepsSemiMajorAxisFirst(t *testing.T) {
-	re := regexp.MustCompile(`a=(\d+).*b=(\d+)`)
+func TestConicEllipseFocalDistance(t *testing.T) {
+	axes := regexp.MustCompile(`a=(\d+).*b=(\d+)`)
+	denoms := regexp.MustCompile(`x\^2\}\{(\d+)\}.*y\^2\}\{(\d+)\}`)
 	g := &conicEllipseGen{}
-	seen := 0
-	for i := 0; i < 100; i++ {
-		p := g.Generate(generator.GeneratorContext{Difficulty: 0.4})
-		m := re.FindStringSubmatch(p.Question)
-		if m == nil {
-			continue
+	var named, horizontal, vertical bool
+	for i := 0; i < 1000; i++ {
+		p := g.Generate(generator.GeneratorContext{Difficulty: []float64{0.4, 0.9}[i%2]})
+		var majorSq, minorSq int
+		if m := axes.FindStringSubmatch(p.Question); m != nil {
+			named = true
+			a, errA := strconv.Atoi(m[1])
+			b, errB := strconv.Atoi(m[2])
+			if errA != nil || errB != nil || a <= b || b <= 0 {
+				t.Fatalf("expected a > b > 0 in %q", p.Question)
+			}
+			majorSq, minorSq = a*a, b*b
+		} else if m := denoms.FindStringSubmatch(p.Question); m != nil {
+			x, errX := strconv.Atoi(m[1])
+			y, errY := strconv.Atoi(m[2])
+			if errX != nil || errY != nil || x <= 0 || y <= 0 || x == y {
+				t.Fatalf("invalid ellipse denominators in %q", p.Question)
+			}
+			horizontal = horizontal || x > y
+			vertical = vertical || y > x
+			majorSq, minorSq = max(x, y), min(x, y)
+		} else {
+			t.Fatalf("unrecognized ellipse question: %q", p.Question)
 		}
-		seen++
-		a, errA := strconv.Atoi(m[1])
-		b, errB := strconv.Atoi(m[2])
-		if errA != nil || errB != nil {
-			t.Fatalf("could not parse semi-axes from %q", p.Question)
-		}
-		if a <= b {
-			t.Fatalf("ellipse text says a>b but printed a=%d b=%d: %q", a, b, p.Question)
+		c, err := strconv.Atoi(p.Answer)
+		if err != nil || c <= 0 || c*c+minorSq != majorSq {
+			t.Fatalf("expected c² + b² = a², got c=%q for %q", p.Answer, p.Question)
 		}
 	}
-	if seen == 0 {
-		t.Fatal("no ellipse with named semi-axes was generated")
+	if !named || !horizontal || !vertical {
+		t.Fatal("expected named axes and both orientations of the ellipse equation")
 	}
 }
