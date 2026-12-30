@@ -508,11 +508,17 @@ func (g *compoundIneqGen) Generate(ctx generator.GeneratorContext) generator.Pro
 	// So: a = b(x-1) + c + 1, d = bx + c + 1
 	a := b*(x-1) + c + 1
 	d := b*x + c + 1
+	expr := formatLinearExpr(b, c)
+	lo := mathutil.NewFraction(a-c, b).String()
+	hi := mathutil.NewFraction(d-c, b).String()
 	return generator.Problem{
-		Question:    fmt.Sprintf("Solve: \\(%d < %dx + %d < %d\\)", a, b, c, d),
-		Answer:      fmt.Sprintf("%d", x),
-		Explanation: fmt.Sprintf("\\(%d < %dx + %d < %d\\) → \\(%.1f < x < %.1f\\) → \\(x = %d\\)", a, b, c, d, float64(a-c)/float64(b), float64(d-c)/float64(b), x),
-		Facts:       map[string]string{"a": strconv.Itoa(a), "b": strconv.Itoa(b), "c": strconv.Itoa(c), "d": strconv.Itoa(d), "lo": fmt.Sprintf("%.1f", float64(a-c)/float64(b)), "hi": fmt.Sprintf("%.1f", float64(d-c)/float64(b)), "x": strconv.Itoa(x)},
+		Question:    fmt.Sprintf("Find the unique integer solution to \\(%d < %s < %d\\).", a, expr, d),
+		Answer:      strconv.Itoa(x),
+		Explanation: fmt.Sprintf("\\(%d < %s < %d\\) → \\(%s < x < %s\\). The only integer solution is \\(x = %d\\).", a, expr, d, lo, hi, x),
+		Facts: map[string]string{
+			"a": strconv.Itoa(a), "b": strconv.Itoa(b), "c": strconv.Itoa(c), "d": strconv.Itoa(d),
+			"expr": expr, "lo": lo, "hi": hi, "x": strconv.Itoa(x),
+		},
 	}
 }
 
@@ -1447,14 +1453,16 @@ type eqExpGen struct{}
 
 func (g *eqExpGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	b := rand.Intn(4) + 2
-	e := rand.Intn(4) + 1
+	offset := rand.Intn(4) + 1
 	p := rand.Intn(3) + 1
-	rhs := mathutil.IntPow(b, e+p)
+	e := offset + p
+	rhs := mathutil.IntPow(b, e)
+	x := e + p // The exponents agree when x - p = e.
 	return generator.Problem{
 		Question:    fmt.Sprintf("Solve: \\(%d^{x-%d} = %d\\)", b, p, rhs),
-		Answer:      fmt.Sprintf("%d", e+p),
-		Explanation: fmt.Sprintf("\\(%d^{x-%d} = %d^{%d}\\) → \\(x-%d = %d\\) → \\(x = %d\\)", b, p, b, e+p, p, e, e+p),
-		Facts:       map[string]string{"base": strconv.Itoa(b), "p": strconv.Itoa(p), "rhs": strconv.Itoa(rhs), "e": strconv.Itoa(e), "x": strconv.Itoa(e + p)},
+		Answer:      strconv.Itoa(x),
+		Explanation: fmt.Sprintf("\\(%d^{x-%d} = %d^{%d}\\) → \\(x-%d = %d\\) → \\(x = %d\\)", b, p, b, e, p, e, x),
+		Facts:       map[string]string{"base": strconv.Itoa(b), "p": strconv.Itoa(p), "rhs": strconv.Itoa(rhs), "e": strconv.Itoa(e), "x": strconv.Itoa(x)},
 	}
 }
 

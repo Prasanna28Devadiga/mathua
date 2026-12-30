@@ -452,12 +452,13 @@ func (g *pctFindRateGen) Generate(ctx generator.GeneratorContext) generator.Prob
 	scale := int(1 + ctx.Difficulty*5)
 	p := rand.Intn(max(1, scale*8)) + 20
 	total := (rand.Intn(max(1, scale*8)) + 10) * 10
-	part := p * total / 100
+	// The total is a multiple of ten, so the part can need one decimal place.
+	part := fmtNum(float64(p*total) / 100)
 	return generator.Problem{
-		Question:    fmt.Sprintf("%d is what percent of %d?", part, total),
+		Question:    fmt.Sprintf("%s is what percent of %d?", part, total),
 		Answer:      fmt.Sprintf("%d", p),
-		Explanation: fmt.Sprintf("\\(\\frac{%d}{%d} = \\frac{%d}{%d} = %d\\%%\\)", part, total, p, 100, p),
-		Facts:       map[string]string{"part": strconv.Itoa(part), "total": strconv.Itoa(total), "p": strconv.Itoa(p)},
+		Explanation: fmt.Sprintf("\\(\\frac{%s}{%d} = \\frac{%d}{100} = %d\\%%\\)", part, total, p, p),
+		Facts:       map[string]string{"part": part, "total": strconv.Itoa(total), "p": strconv.Itoa(p)},
 	}
 }
 

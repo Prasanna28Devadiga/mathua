@@ -4,11 +4,11 @@
   "steps": [
     {
       "fact": "rhs",
-      "say": "The right side is a power of the same base — [[base]]^[[x]] — and that is what lets the exponents be equated directly."
+      "say": "Write [[rhs]] as [[base]]^[[e]]. The bases are the same, so the exponents must be equal."
     },
     {
-      "fact": "x",
-      "say": "So x − [[p]] = [[x]], which gives x = [[x]]."
+      "fact": "e",
+      "say": "This gives x − [[p]] = [[e]]. Add [[p]] to both sides."
     }
   ],
   "answer": "So x = [[x]]."

@@ -1,13 +1,45 @@
 package prealgebra
 
 import (
+	"fmt"
+	"math/big"
 	"math/rand"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/generator"
+	"github.com/chuma-beep/mathua/internal/solutions"
 )
+
+func TestFindRateMatchesPrintedPartAndTotal(t *testing.T) {
+	const id = "pct.ops.find_rate"
+	reg := prealgRegistry(t)
+	loader, err := solutions.Load("../../../data/lessons/solutions")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range 1000 {
+		p := prealgSample(t, reg, id, i)
+		var part string
+		var total int64
+		if _, err := fmt.Sscanf(p.Question, "%s is what percent of %d?", &part, &total); err != nil {
+			t.Fatalf("parse %q: %v", p.Question, err)
+		}
+		// Check the exact value a learner sees, including any fractional part.
+		shown, ok := new(big.Rat).SetString(part)
+		rate, err := strconv.ParseInt(p.Answer, 10, 64)
+		if !ok || err != nil || total <= 0 || shown.Cmp(big.NewRat(rate*total, 100)) != 0 {
+			t.Fatalf("%s: incorrect rate %q", p.Question, p.Answer)
+		}
+		fraction := fmt.Sprintf(`\frac{%s}{%d} = \frac{%d}{100}`, part, total, rate)
+		answer := fmt.Sprintf("%s is %d%% of %d", part, rate, total)
+		got := loader.Assemble(id, p.Facts, "")
+		if !strings.Contains(p.Explanation, fraction) || !strings.Contains(got, answer) {
+			t.Fatalf("%s: inconsistent solutions: %q and %q", p.Question, p.Explanation, got)
+		}
+	}
+}
 
 func TestNormalizeSciNotationAcceptsUnicodeOperators(t *testing.T) {
 	cases := []string{
