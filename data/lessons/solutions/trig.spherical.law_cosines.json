@@ -1,18 +1,14 @@
 {
   "concept": "trig.spherical.law_cosines",
-  "setup": "This instance for The spherical law of cosines publishes [[cos_a_num]], [[cos_a_den]].",
+  "setup": "Use the spherical cosine rule: $\\cos c=\\cos a\\cos b+\\sin a\\sin b\\cos C$.",
   "steps": [
     {
       "fact": "cos_a_num",
-      "say": "Read [[cos_a_num]] from the generated instance."
+      "say": "Multiply $[[cos_a_num]]/[[cos_a_den]]$ by $[[cos_b_num]]/[[cos_b_den]]$. Add the product of the two sines and the cosine of the included angle."
     },
     {
-      "fact": "cos_a_den",
-      "say": "Read [[cos_a_den]] from the generated instance."
-    },
-    {
-      "fact": "answer",
-      "say": "Apply the relation for The spherical law of cosines. The requested value is [[answer]]."
+      "fact": "cos_c_num",
+      "say": "Put both terms over a common denominator and reduce. This gives $\\cos c=[[cos_c_num]]/[[cos_c_den]]$. The sign is the sign of the numerator."
     }
   ],
   "answer": "The answer is [[answer]]."

@@ -1,18 +1,14 @@
 {
   "concept": "trig.adv.gudermannian",
-  "setup": "This instance for The Gudermannian function publishes [[k]], [[num]].",
+  "setup": "Here $x=\\ln [[k]]$. Use the Gudermannian identity $\\tan(\\operatorname{gd} x)=\\sinh x$.",
   "steps": [
     {
       "fact": "k",
-      "say": "Read [[k]] from the generated instance."
+      "say": "Since $e^x=[[k]]$, the exponential formula gives $\\sinh x=([[k]]-1/[[k]])/2$."
     },
     {
       "fact": "num",
-      "say": "Read [[num]] from the generated instance."
-    },
-    {
-      "fact": "answer",
-      "say": "Apply the relation for The Gudermannian function. The requested value is [[answer]]."
+      "say": "Combine the fractions and cancel the common factors. The result in lowest terms is $[[num]]/[[den]]$."
     }
   ],
   "answer": "The answer is [[answer]]."

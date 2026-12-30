@@ -226,53 +226,46 @@ func w8SphericalSines(kp int) generator.Problem {
 }
 
 func w8SphericalCosines(kp int) generator.Problem {
-	type cosCase struct {
-		caN, caD, saN, saD int
-		cbN, cbD, sbN, sbD int
-		cCN, cCD           int
-		rcN, rcD           int
+	// Each side has sine and cosine over the same denominator. Choose
+	// C = 60, 90 or 120 degrees so the included angle is never degenerate.
+	type side struct{ cos, sin, den int }
+	sides := []side{{3, 4, 5}, {4, 3, 5}, {5, 12, 13}, {0, 1, 1}}
+	a, b := sides[rand.Intn(len(sides))], sides[rand.Intn(len(sides))]
+	cn, cd := w8TR(-1, 1), 2
+	if cn == 0 {
+		cd = 1
 	}
-	cases := []cosCase{
-		{3, 5, 4, 5, 5, 13, 12, 13, 1, 2, 39, 65},
-		{0, 1, 1, 1, 3, 5, 4, 5, 1, 2, 2, 5},
-		{3, 5, 4, 5, 3, 5, 4, 5, 0, 1, 9, 25},
-		{3, 5, 4, 5, 5, 13, 12, 13, -1, 2, -9, 65},
-		{5, 13, 12, 13, 5, 13, 12, 13, 1, 2, 97, 169},
-		{0, 1, 1, 1, 5, 13, 12, 13, 0, 1, 0, 1},
-		{4, 5, 3, 5, 3, 5, 4, 5, 1, 2, 18, 25},
-		{0, 1, 1, 1, 5, 13, 12, 13, 1, 1, 12, 13},
-		{3, 5, 4, 5, 0, 1, 1, 1, 1, 2, 2, 5},
-		{5, 13, 12, 13, 3, 5, 4, 5, -1, 2, -9, 65},
-	}
-	c := cases[rand.Intn(len(cases))]
+	num := a.cos*b.cos*cd + a.sin*b.sin*cn
+	den := a.den * b.den * cd
+	g := w8RGCD(num, den)
+	num, den = num/g, den/g
 	f := map[string]string{}
-	w8RI(f, "cos_a_num", c.caN)
-	w8RI(f, "cos_a_den", c.caD)
-	w8RI(f, "sin_a_num", c.saN)
-	w8RI(f, "sin_a_den", c.saD)
-	w8RI(f, "cos_b_num", c.cbN)
-	w8RI(f, "cos_b_den", c.cbD)
-	w8RI(f, "sin_b_num", c.sbN)
-	w8RI(f, "sin_b_den", c.sbD)
-	w8RI(f, "cos_C_num", c.cCN)
-	w8RI(f, "cos_C_den", c.cCD)
-	w8RI(f, "cos_c_num", c.rcN)
-	w8RI(f, "cos_c_den", c.rcD)
-	q := fmt.Sprintf("In a spherical triangle, cos a=%d/%d, sin a=%d/%d, cos b=%d/%d, sin b=%d/%d and cos C=%d/%d.", c.caN, c.caD, c.saN, c.saD, c.cbN, c.cbD, c.sbN, c.sbD, c.cCN, c.cCD)
+	w8RI(f, "cos_a_num", a.cos)
+	w8RI(f, "cos_a_den", a.den)
+	w8RI(f, "sin_a_num", a.sin)
+	w8RI(f, "sin_a_den", a.den)
+	w8RI(f, "cos_b_num", b.cos)
+	w8RI(f, "cos_b_den", b.den)
+	w8RI(f, "sin_b_num", b.sin)
+	w8RI(f, "sin_b_den", b.den)
+	w8RI(f, "cos_C_num", cn)
+	w8RI(f, "cos_C_den", cd)
+	w8RI(f, "cos_c_num", num)
+	w8RI(f, "cos_c_den", den)
+	q := fmt.Sprintf("In a spherical triangle, cos a=%d/%d, sin a=%d/%d, cos b=%d/%d, sin b=%d/%d and cos C=%d/%d.", a.cos, a.den, a.sin, a.den, b.cos, b.den, b.sin, b.den, cn, cd)
+	ex := fmt.Sprintf("The spherical cosine rule gives cos c = cos a cos b + sin a sin b cos C = %d/%d in lowest terms.", num, den)
 	switch kp {
 	case 1:
-		return w8RTrig(kp, q+" The spherical cosine rule gives cos c. What is the numerator of cos c in lowest terms? (enter a number)", strconv.Itoa(c.rcN),
-			fmt.Sprintf("The spherical cosine rule gives cos c = %d/%d.", c.rcN, c.rcD), f)
+		return w8RTrig(kp, q+" The spherical cosine rule gives cos c. What is the numerator of cos c in lowest terms? (enter a number)", strconv.Itoa(num), ex, f)
 	case 2:
-		return w8RTrig(kp, q+" What is the denominator of cos c in lowest terms? (enter a number)", strconv.Itoa(c.rcD),
-			fmt.Sprintf("The reduced value is %d/%d.", c.rcN, c.rcD), f)
+		return w8RTrig(kp, q+" What is the denominator of cos c in lowest terms? (enter a number)", strconv.Itoa(den), ex, f)
 	default:
 		code := 0
-		if c.rcN < 0 {
+		if num < 0 {
 			code = 1
 		}
 		return w8RTrig(kp, q+" Is cos c negative? Enter 1 for yes and 0 for no.", strconv.Itoa(code),
-			fmt.Sprintf("The reduced numerator is %d, so the answer is %d.", c.rcN, code), f)
+			ex+fmt.Sprintf(" The reduced numerator is %d, so the answer is %d.", num, code), f)
 	}
 }
 
@@ -353,24 +346,26 @@ func w8Exsecant(kp int) generator.Problem {
 
 func w8Gudermannian(kp int) generator.Problem {
 	k := w8TR(2, 20)
+	num, den := k*k-1, 2*k
+	g := w8RGCD(num, den)
+	num, den = num/g, den/g
 	f := map[string]string{}
 	w8RI(f, "k", k)
-	w8RI(f, "num", k*k-1)
-	w8RI(f, "den", 2*k)
+	w8RI(f, "num", num)
+	w8RI(f, "den", den)
+	ex := fmt.Sprintf(`\(\tan(\operatorname{gd} x)=\sinh x=(%d-1/%d)/2=%d/%d\) in lowest terms.`, k, k, num, den)
 	switch kp {
 	case 1:
-		return w8RTrig(kp, fmt.Sprintf("For \\(x=\\ln %d\\), what is the numerator of \\(\\tan(\\operatorname{gd} x)\\) in lowest terms? (enter a number)", k), strconv.Itoa(k*k-1),
-			fmt.Sprintf("\\(\\tan(\\operatorname{gd} x)=\\sinh x=(%d-1/%d)/2=(%d)/%d\\), so the numerator is %d.", k, k, k*k-1, 2*k, k*k-1), f)
+		return w8RTrig(kp, fmt.Sprintf(`For \(x=\ln %d\), what is the numerator of \(\tan(\operatorname{gd} x)\) in lowest terms? (enter a number)`, k), strconv.Itoa(num), ex, f)
 	case 2:
-		return w8RTrig(kp, fmt.Sprintf("For the same \\(x=\\ln %d\\), what is the denominator of \\(\\tan(\\operatorname{gd} x)\\)? (enter a number)", k), strconv.Itoa(2*k),
-			fmt.Sprintf("The denominator is \\(2k=2\\times%d=%d\\).", k, 2*k), f)
+		return w8RTrig(kp, fmt.Sprintf(`For \(x=\ln %d\), what is the denominator of \(\tan(\operatorname{gd} x)\) in lowest terms? (enter a number)`, k), strconv.Itoa(den), ex, f)
 	default:
 		code := 0
-		if k*k-1 > 2*k {
+		if num > den {
 			code = 1
 		}
-		return w8RTrig(kp, fmt.Sprintf("For \\(x=\\ln %d\\), is \\(\\tan(\\operatorname{gd} x)>1\\)? Enter 1 for yes and 0 for no.", k), strconv.Itoa(code),
-			fmt.Sprintf("Compare numerator %d with denominator %d. The answer is %d.", k*k-1, 2*k, code), f)
+		return w8RTrig(kp, fmt.Sprintf(`For \(x=\ln %d\), is \(\tan(\operatorname{gd} x)>1\)? Enter 1 for yes and 0 for no.`, k), strconv.Itoa(code),
+			ex+fmt.Sprintf(" Compare %d with %d. The answer is %d.", num, den, code), f)
 	}
 }
 

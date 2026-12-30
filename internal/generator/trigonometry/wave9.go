@@ -1,8 +1,8 @@
 package trigonometry
 
 // Wave 9 trigonometry: the twenty-two concepts that take the domain to one
-// hundred and twenty. Every answer is an integer, every operand is published
-// in Facts so wave9_test.go can recompute the answer independently, and every
+// hundred and twenty. Answers are integers or exact fractions. Operands are
+// published in Facts for the checks in wave9_test.go. Every
 // ordinal draws wide enough ranges to keep five distinct questions in twelve
 // draws.
 
@@ -129,7 +129,7 @@ func w9Factoring(kp int) generator.Problem {
 	case 1:
 		n := w9R(3, 12)
 		f := map[string]string{}
-		w9I(f, "N", n)
+		w9I(f, "turns", n)
 		return w9P(kp,
 			fmt.Sprintf("The equation (sin x)(cos x) = 0 is solved on [0, %d degrees). How many solutions are there? (enter a number)", 360*n),
 			strconv.Itoa(4*n),
@@ -137,7 +137,7 @@ func w9Factoring(kp int) generator.Problem {
 	case 2:
 		n := w9R(5, 20)
 		f := map[string]string{}
-		w9I(f, "N", n)
+		w9I(f, "turns", n)
 		return w9P(kp,
 			fmt.Sprintf("The equation (tan x)(sin x) = 0 is solved on [0, %d degrees). How many solutions are there? (enter a number)", 360*n),
 			strconv.Itoa(2*n),
@@ -145,11 +145,11 @@ func w9Factoring(kp int) generator.Problem {
 	default:
 		n := w9R(5, 20)
 		f := map[string]string{}
-		w9I(f, "N", n)
+		w9I(f, "turns", n)
 		return w9P(kp,
 			fmt.Sprintf("The equation (sin x - 1)(cos x - 1) = 0 is solved on [0, %d degrees). How many solutions are there? (enter a number)", 360*n),
-			strconv.Itoa(n),
-			fmt.Sprintf("sin x = 1 and cos x = 1 coincide at the start of each turn, so the %d turns give %d solutions.", n, n), f)
+			strconv.Itoa(2*n),
+			fmt.Sprintf("In each turn cos x = 1 at 0 degrees and sin x = 1 at 90 degrees. The %d turns give %d distinct solutions.", n, 2*n), f)
 	}
 }
 
@@ -289,7 +289,7 @@ func w9Taylor(kp int) generator.Problem {
 			f["want"] = "denominator"
 			ans := w9Fact(2*n + 1)
 			return w9P(kp,
-				fmt.Sprintf("The Taylor series of $\\sin x$ has term $x^{2n+1}/(2n+1)!$. Give the denominator for $n = %d$. (enter a number)", n),
+				fmt.Sprintf("The Taylor series of $\\sin x$ has term $(-1)^n x^{2n+1}/(2n+1)!$. Give the denominator for $n = %d$. (enter a number)", n),
 				strconv.Itoa(ans),
 				fmt.Sprintf("$(2n+1)! = %d! = %d$.", 2*n+1, ans), f)
 		}
@@ -298,7 +298,7 @@ func w9Taylor(kp int) generator.Problem {
 		f["want"] = "exponent"
 		ans := 2*n + 1
 		return w9P(kp,
-			fmt.Sprintf("The Taylor series of $\\sin x$ has term $x^{2n+1}/(2n+1)!$. Give the exponent of $x$ for $n = %d$. (enter a number)", n),
+			fmt.Sprintf("The Taylor series of $\\sin x$ has term $(-1)^n x^{2n+1}/(2n+1)!$. Give the exponent of $x$ for $n = %d$. (enter a number)", n),
 			strconv.Itoa(ans),
 			fmt.Sprintf("$2n+1 = 2(%d) + 1 = %d$, so the powers of x are odd.", n, ans), f)
 	case 2:
@@ -308,7 +308,7 @@ func w9Taylor(kp int) generator.Problem {
 			f["want"] = "denominator"
 			ans := w9Fact(2 * n)
 			return w9P(kp,
-				fmt.Sprintf("The Taylor series of $\\cos x$ has term $x^{2n}/(2n)!$. Give the denominator for $n = %d$. (enter a number)", n),
+				fmt.Sprintf("The Taylor series of $\\cos x$ has term $(-1)^n x^{2n}/(2n)!$. Give the denominator for $n = %d$. (enter a number)", n),
 				strconv.Itoa(ans),
 				fmt.Sprintf("$(2n)! = %d! = %d$.", 2*n, ans), f)
 		}
@@ -317,7 +317,7 @@ func w9Taylor(kp int) generator.Problem {
 		f["want"] = "exponent"
 		ans := 2 * n
 		return w9P(kp,
-			fmt.Sprintf("The Taylor series of $\\cos x$ has term $x^{2n}/(2n)!$. Give the exponent of $x$ for $n = %d$. (enter a number)", n),
+			fmt.Sprintf("The Taylor series of $\\cos x$ has term $(-1)^n x^{2n}/(2n)!$. Give the exponent of $x$ for $n = %d$. (enter a number)", n),
 			strconv.Itoa(ans),
 			fmt.Sprintf("$2n = 2(%d) = %d$, so the powers of x are even.", n, ans), f)
 	default:
@@ -325,7 +325,7 @@ func w9Taylor(kp int) generator.Problem {
 		w9I(f, "a", a)
 		ans := a * a * a
 		return w9P(kp,
-			fmt.Sprintf("The coefficient of $x^3$ in $\\sin(%dx)$ is $-a^3/6$ with $a = %d$. Give the numerator of its magnitude. (enter a number)", a, a),
+			fmt.Sprintf("The coefficient of $x^3$ in $\\sin(%dx)$ is $-a^3/6$ with $a = %d$. Give the numerator of its magnitude before simplifying. (enter a number)", a, a),
 			strconv.Itoa(ans),
 			fmt.Sprintf("The magnitude is $%d^3/6$, so the numerator is %d.", a, ans), f)
 	}
@@ -401,11 +401,11 @@ func w9Damping(kp int) generator.Problem {
 		t := w9R(2, 9)
 		w9I(f, "k", k)
 		w9I(f, "t", t)
-		ans := k * t
+		ans := -k * t
 		return w9P(kp,
 			fmt.Sprintf("A damped envelope is $e^{-kt}$. Give the exponent at $t = %d$ when $k = %d$. (enter a number)", t, k),
 			strconv.Itoa(ans),
-			fmt.Sprintf("$kt = %d \\times %d = %d$.", k, t, ans), f)
+			fmt.Sprintf(`$-kt = -%d \times %d = %d$.`, k, t, ans), f)
 	}
 }
 
@@ -535,37 +535,32 @@ func w9Gudermannian(kp int) generator.Problem {
 }
 
 func w9HyperbolicAddition(kp int) generator.Problem {
-	triples := [][2]int{{3, 5}, {5, 13}, {8, 17}, {7, 25}, {9, 41}, {20, 29}}
+	// With s² + d² = c², the ratios s/d and c/d satisfy cosh² x - sinh² x = 1.
+	s, d, c := w8RRightTriple()
+	sx, cx := trigFrac(s, d), trigFrac(c, d)
 	if kp == 3 {
-		one := triples[rand.Intn(len(triples))]
-		two := triples[rand.Intn(len(triples))]
-		f := map[string]string{}
-		w9I(f, "s1", one[0])
-		w9I(f, "c1", one[1])
-		w9I(f, "s2", two[0])
-		w9I(f, "c2", two[1])
-		ans := one[0]*two[1] + one[1]*two[0]
+		u, e, v := w8RRightTriple()
+		sy, cy := trigFrac(u, e), trigFrac(v, e)
+		ans := trigFrac(s*v+c*u, d*e)
 		return w9P(kp,
-			fmt.Sprintf("If sinh x = %d, cosh x = %d, sinh y = %d and cosh y = %d, give sinh(x+y). (enter a number)", one[0], one[1], two[0], two[1]),
-			strconv.Itoa(ans),
-			fmt.Sprintf("sinh(x+y) = sinh x cosh y + cosh x sinh y = %d.", ans), f)
+			fmt.Sprintf("If sinh x = %s, cosh x = %s, sinh y = %s and cosh y = %s, give sinh(x+y). (enter a fraction)", sx, cx, sy, cy),
+			ans,
+			fmt.Sprintf("sinh(x+y) = sinh x cosh y + cosh x sinh y = %s.", ans),
+			map[string]string{"s1": sx, "c1": cx, "s2": sy, "c2": cy})
 	}
-	t := triples[rand.Intn(len(triples))]
-	f := map[string]string{}
-	w9I(f, "s", t[0])
-	w9I(f, "c", t[1])
+	f := map[string]string{"s": sx, "c": cx}
 	if kp == 1 {
-		ans := 2 * t[0] * t[1]
+		ans := trigFrac(2*s*c, d*d)
 		return w9P(kp,
-			fmt.Sprintf("If sinh x = %d and cosh x = %d, give sinh(2x). (enter a number)", t[0], t[1]),
-			strconv.Itoa(ans),
-			fmt.Sprintf("sinh(2x) = 2 sinh x cosh x = %d.", ans), f)
+			fmt.Sprintf("If sinh x = %s and cosh x = %s, give sinh(2x). (enter a fraction)", sx, cx),
+			ans,
+			fmt.Sprintf("sinh(2x) = 2 sinh x cosh x = %s.", ans), f)
 	}
-	ans := t[0]*t[0] + t[1]*t[1]
+	ans := trigFrac(c*c+s*s, d*d)
 	return w9P(kp,
-		fmt.Sprintf("If sinh x = %d and cosh x = %d, give cosh(2x). (enter a number)", t[0], t[1]),
-		strconv.Itoa(ans),
-		fmt.Sprintf("cosh(2x) = cosh^2 x + sinh^2 x = %d.", ans), f)
+		fmt.Sprintf("If sinh x = %s and cosh x = %s, give cosh(2x). (enter a fraction)", sx, cx),
+		ans,
+		fmt.Sprintf("cosh(2x) = cosh^2 x + sinh^2 x = %s.", ans), f)
 }
 
 func w9HyperbolicIntegral(kp int) generator.Problem {
@@ -653,9 +648,11 @@ func w9SphericalPolar(kp int) generator.Problem {
 			strconv.Itoa(ans),
 			fmt.Sprintf("180 - %d = %d.", a, ans), f)
 	default:
+		// Reserve enough room for A+B+C > 180 even with C capped at 80.
+		// Polar sides in [100, 140] automatically satisfy the triangle inequalities.
 		a := w9R(40, 80)
-		b := w9R(40, 80)
-		c := w9R(40, 80)
+		b := w9R(max(40, 101-a), 80)
+		c := w9R(max(40, 181-a-b), 80)
 		w9I(f, "A", a)
 		w9I(f, "B", b)
 		w9I(f, "C", c)
@@ -740,6 +737,7 @@ func w9Signed(kp int) generator.Problem {
 	case 1:
 		k := w9R(1, 35) * 10
 		w9I(f, "k", k)
+		w9I(f, "turns", 1)
 		ans := 360 - k
 		return w9P(kp,
 			fmt.Sprintf("An angle measures -%d degrees. Give its positive coterminal angle in [0, 360). (enter a number)", k),
@@ -755,11 +753,13 @@ func w9Signed(kp int) generator.Problem {
 	default:
 		k := w9R(37, 100) * 10
 		w9I(f, "k", k)
-		ans := (360 - k%360) % 360
+		turns := (k + 359) / 360
+		w9I(f, "turns", turns)
+		ans := 360*turns - k
 		return w9P(kp,
-			fmt.Sprintf("An angle measures -%d degrees. Give its smallest positive coterminal angle in [0, 360). (enter a number)", k),
+			fmt.Sprintf("An angle measures -%d degrees. Give its nonnegative coterminal angle in [0, 360). (enter a number)", k),
 			strconv.Itoa(ans),
-			fmt.Sprintf("Subtract whole turns and add one if needed: the result is %d degrees.", ans), f)
+			fmt.Sprintf("Add %d full turns: -%d + %d × 360 = %d degrees.", turns, k, turns, ans), f)
 	}
 }
 

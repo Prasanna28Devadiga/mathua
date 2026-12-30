@@ -651,21 +651,22 @@ func (g *phaseShiftGen) Generate(ctx generator.GeneratorContext) generator.Probl
 	b := 2 + rand.Intn(4+int(ctx.Difficulty*4))
 	shift := 5 * (1 + rand.Intn(11))
 	c := b * shift
-	cc, dir, signed := strconv.Itoa(c), "right", shift
+	dir, signed := "right", shift
 	inner := fmt.Sprintf("%dx - %d^{\\circ}", b, c)
 	if rand.Intn(2) == 0 {
-		cc, dir, signed = "-"+strconv.Itoa(c), "left", -shift
+		dir, signed = "left", -shift
 		inner = fmt.Sprintf("%dx + %d^{\\circ}", b, c)
 	}
+	rhs := b * signed
 	a := 2 + rand.Intn(4)
 	return generator.Problem{
 		Question: fmt.Sprintf("What is the phase shift of \\(y = %d\\sin(%s)\\), in degrees? Give a shift to the right as positive and a shift to the left as negative.", a, inner),
 		Answer:   strconv.Itoa(signed),
-		Explanation: fmt.Sprintf("The phase shift is the horizontal displacement of the wave, and it is where the argument of the sine reaches zero. Setting \\(%s = 0\\) leaves \\(%dx = %s^{\\circ}\\), so \\(x = %d^{\\circ}\\): the graph is %d degrees to the %s. Dividing the constant by the coefficient on \\(x\\) is what separates the shift from the period, which the coefficient alone sets.",
-			inner, b, cc, signed, shift, dir),
+		Explanation: fmt.Sprintf("The phase shift is the horizontal displacement of the wave, and it is where the argument of the sine reaches zero. Setting \\(%s = 0\\) leaves \\(%dx = %d^{\\circ}\\), so \\(x = %d^{\\circ}\\): the graph is %d degrees to the %s.",
+			inner, b, rhs, signed, shift, dir),
 		Facts: map[string]string{
 			"value": strconv.Itoa(signed), "a": strconv.Itoa(a), "b": strconv.Itoa(b),
-			"c_signed": cc, "shift": strconv.Itoa(shift), "dir": dir, "inner": inner,
+			"c_signed": strconv.Itoa(-rhs), "rhs": strconv.Itoa(rhs), "shift": strconv.Itoa(shift), "dir": dir, "inner": inner,
 		},
 	}
 }

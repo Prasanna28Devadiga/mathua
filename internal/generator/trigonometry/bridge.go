@@ -45,16 +45,27 @@ func (g *trigBridgeGen) Generate(ctx generator.GeneratorContext) generator.Probl
 		case 1:
 			t := triples[rand.Intn(len(triples))]
 			a, b := t[0], t[1]
-			sin2x := float64(2*a*b) / float64(a*a+b*b)
-			return trigProb(o, fmt.Sprintf("An angle x in the first quadrant has sin x = %d/%d and cos x = %d/%d. Use the double-angle identity to find sin 2x. (enter a decimal)", a, a*a+b*b, b, a*a+b*b), trigDecimal(sin2x), fmt.Sprintf("sin 2x = 2 sin x cos x = 2 x %d/%d x %d/%d = %.2f.", a, a*a+b*b, b, a*a+b*b, sin2x))
+			h := int(math.Sqrt(float64(a*a + b*b)))
+			sin2x := float64(2*a*b) / float64(h*h)
+			return trigProb(o,
+				fmt.Sprintf("An angle x in the first quadrant has sin x = %d/%d and cos x = %d/%d. Use the double-angle identity to find sin 2x. Round to two decimal places.", a, h, b, h),
+				trigDecimal(sin2x),
+				fmt.Sprintf("sin 2x = 2 sin x cos x = 2 × (%d/%d) × (%d/%d) = %d/%d, which rounds to %.2f.", a, h, b, h, 2*a*b, h*h, sin2x))
 		case 2:
 			b := 2 + rand.Intn(5)
 			fn := []string{"sin", "cos"}[rand.Intn(2)]
-			return trigProb(o, fmt.Sprintf("How many solutions does %s(%dx) = 0 have in the interval [0, 360) degrees? (enter a number)", fn, b), strconv.Itoa(b), fmt.Sprintf("One full turn contains %d periods of %s(%dx), and each period contributes one zero in the half-open interval, so there are %d solutions.", b, fn, b, b))
+			return trigProb(o,
+				fmt.Sprintf("How many solutions does %s(%dx) = 0 have in the interval [0, 360) degrees? (enter a number)", fn, b),
+				strconv.Itoa(2*b),
+				fmt.Sprintf("Each half-open period of %s(%dx) contains two zeros. There are %d periods in one turn, so there are %d solutions.", fn, b, b, 2*b))
 		default:
 			b := 2 + rand.Intn(5)
 			c := 1 + rand.Intn(4)
-			return trigProb(o, fmt.Sprintf("How many solutions does sin(%dx) = %d have in the interval [0, 360) degrees? (enter a number)", b, c), strconv.Itoa(b), fmt.Sprintf("The equation sin(u) = %d has two solutions in each full period when |%d| < 1, and there are %d periods in [0, 360), so there are %d solutions.", c, c, b, 2*b))
+			q := fmt.Sprintf("How many solutions does sin(%dx) = %d have in the interval [0, 360) degrees? (enter a number)", b, c)
+			if c > 1 {
+				return trigProb(o, q, "0", fmt.Sprintf("The maximum value of sine is 1. Since %d exceeds 1, there are 0 solutions.", c))
+			}
+			return trigProb(o, q, strconv.Itoa(b), fmt.Sprintf("Sine reaches 1 once in each of the %d periods, so there are %d solutions.", b, b))
 		}
 	case "elevation":
 		switch o {

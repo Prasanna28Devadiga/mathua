@@ -16,9 +16,14 @@ func TestWave9TrigAnswers(t *testing.T) {
 				if p.KPOrdinal != kp {
 					t.Fatalf("%s kp%d: ordinal %d", kind, kp, p.KPOrdinal)
 				}
-				want := w9TestAnswer(t, kind, kp, p)
-				if p.Answer != strconv.Itoa(want) {
-					t.Fatalf("%s kp%d: answer %s, want %d\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
+				var want string
+				if kind == "hyperbolic_addition" {
+					want = solveHyperbolic(t, p)
+				} else {
+					want = strconv.Itoa(w9TestAnswer(t, kind, kp, p))
+				}
+				if p.Answer != want {
+					t.Fatalf("%s kp%d: answer %s, want %s\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
 				}
 			}
 		}
@@ -63,15 +68,11 @@ func w9TestAnswer(t *testing.T, kind string, kp int, p generator.Problem) int {
 	t.Helper()
 	switch kind {
 	case "factoring":
-		n := w9TestInt(t, p, "N")
-		switch kp {
-		case 1:
+		n := w9TestInt(t, p, "turns")
+		if kp == 1 {
 			return 4 * n
-		case 2:
-			return 2 * n
-		default:
-			return n
 		}
+		return 2 * n
 	case "reciprocal":
 		if kp == 1 {
 			return w9TestInt(t, p, "a")
@@ -137,7 +138,7 @@ func w9TestAnswer(t *testing.T, kind string, kp int, p generator.Problem) int {
 		case 2:
 			return 1 << w9TestInt(t, p, "m")
 		default:
-			return w9TestInt(t, p, "k") * w9TestInt(t, p, "t")
+			return -w9TestInt(t, p, "k") * w9TestInt(t, p, "t")
 		}
 	case "envelope":
 		a, b := w9TestInt(t, p, "a"), w9TestInt(t, p, "b")
@@ -178,17 +179,6 @@ func w9TestAnswer(t *testing.T, kind string, kp int, p generator.Problem) int {
 		default:
 			return w9TestInt(t, p, "x")
 		}
-	case "hyperbolic_addition":
-		if kp == 3 {
-			s1, c1 := float64(w9TestInt(t, p, "s1")), float64(w9TestInt(t, p, "c1"))
-			s2, c2 := float64(w9TestInt(t, p, "s2")), float64(w9TestInt(t, p, "c2"))
-			return int(s1*c2 + c1*s2)
-		}
-		s, c := float64(w9TestInt(t, p, "s")), float64(w9TestInt(t, p, "c"))
-		if kp == 1 {
-			return int(2 * s * c)
-		}
-		return int(c*c + s*s)
 	case "hyperbolic_integral":
 		a := float64(w9TestInt(t, p, "a"))
 		switch kp {

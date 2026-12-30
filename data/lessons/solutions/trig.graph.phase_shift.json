@@ -8,7 +8,7 @@
     },
     {
       "fact": "inner",
-      "say": "Setting the argument to zero, $[[inner]] = 0$, leaves $[[b]]x = [[c_signed]]^{\\circ}$."
+      "say": "Setting the argument to zero, $[[inner]] = 0$, leaves $[[b]]x = [[rhs]]^{\\circ}$."
     },
     {
       "fact": "shift",

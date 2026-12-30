@@ -4,11 +4,11 @@
   "steps": [
     {
       "fact": "opp",
-      "say": "Pick the ratio by which sides are named: for [[fn]] it is opposite over adjacent. The side opposite the angle in question is [[opp]], and the one next to it is [[adj]]."
+      "say": "The opposite leg has length [[opp]], the adjacent leg has length [[adj]] and the hypotenuse has length [[hyp]]."
     },
     {
       "fact": "val",
-      "say": "So [[fn]] = [[opp]]/[[adj]], which is [[val]]."
+      "say": "For [[fn]], use [[ratio]]. So [[fn]] = [[val]]."
     }
   ],
   "answer": "The value is [[val]]."

@@ -4,7 +4,7 @@
   "steps": [
     {
       "fact": "",
-      "say": "The series for the sine pairs each odd power with the factorial of that power, and the series for the cosine does the same with the even powers."
+      "say": "The sine series uses odd powers and the cosine series uses even powers. Both have the sign factor $(-1)^n$ and the factorial of the exponent in the denominator."
     },
     {
       "fact": "",
@@ -12,7 +12,7 @@
     },
     {
       "fact": "",
-      "say": "Substituting the exponent the question names, or expanding the shifted sine far enough to read the coefficient of x cubed, gives the number asked for."
+      "say": "Substituting the exponent the question names, or expanding the sine of a multiple of x far enough to read the coefficient of x cubed, gives the number asked for."
     }
   ],
   "answer": "The answer is [[answer]]."
