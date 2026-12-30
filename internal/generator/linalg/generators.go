@@ -1664,23 +1664,32 @@ func (g *rankGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 				"Subgoal 3: Conclude there is only 1 linearly independent row, so \\(\\operatorname{rank}(A) = 1\\).", k),
 		}
 	case 2:
-		// Upper triangular 3x3 matrix with controlled pivots
-		pivots := []int{mathutil.ScaleInt(ctx.Difficulty, 1, 4), mathutil.ScaleInt(ctx.Difficulty, 1, 4), mathutil.ScaleInt(ctx.Difficulty, 1, 4)}
-		targetRank := 1 + rand.Intn(3)
-		for i := targetRank; i < 3; i++ {
-			pivots[i] = 0
-		}
+		nonzeroDiagonal := 1 + rand.Intn(3)
 		m := [][]int{
-			{pivots[0], smallInt(0, 3), smallInt(0, 3)},
-			{0, pivots[1], smallInt(0, 3)},
-			{0, 0, pivots[2]},
+			{0, smallInt(0, 3), smallInt(0, 3)},
+			{0, 0, smallInt(0, 3)},
+			{0, 0, 0},
+		}
+		for i := 0; i < nonzeroDiagonal; i++ {
+			m[i][i] = mathutil.ScaleInt(ctx.Difficulty, 1, 4)
+		}
+		// These matrices are already in echelon form: if row 2 pivots
+		// in column 3 instead of column 2, row 3 is necessarily zero.
+		var pivots []string
+		for i, row := range m {
+			for j, v := range row {
+				if v != 0 {
+					pivots = append(pivots, fmt.Sprintf("(%d, %d)", i+1, j+1))
+					break
+				}
+			}
 		}
 		return generator.Problem{
 			Question: fmt.Sprintf("What is the rank of the upper triangular matrix \\(%s\\)?", formatMatrix(m)),
-			Answer:   fmt.Sprintf("%d", targetRank),
-			Explanation: fmt.Sprintf("Subgoal 1: State the echelon rank property: for an upper triangular matrix, rank equals the count of nonzero diagonal pivots.\n"+
-				"Subgoal 2: Inspect diagonal entries: %d, %d and %d.\n"+
-				"Subgoal 3: Count the %d nonzero pivot(s) to determine \\(\\operatorname{rank}(A) = %d\\).", pivots[0], pivots[1], pivots[2], targetRank, targetRank),
+			Answer:   strconv.Itoa(len(pivots)),
+			Explanation: fmt.Sprintf("Subgoal 1: Check row echelon form. Leading entries move to the right down the rows and any zero rows come last.\n"+
+				"Subgoal 2: Mark the first nonzero entry in each nonzero row. Pivot positions (row, column): %s.\n"+
+				"Subgoal 3: Count the pivots to get \\(\\operatorname{rank}(A) = %d\\).", strings.Join(pivots, ", "), len(pivots)),
 		}
 	case 3:
 		// Rank-Nullity theorem application

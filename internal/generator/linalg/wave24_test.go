@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/generator"
+	"github.com/chuma-beep/mathua/internal/grader"
 )
 
 func wave24IDs() []string {
@@ -149,6 +150,65 @@ func TestWave24InvariantRenderedDimensions(t *testing.T) {
 	}
 }
 
+func TestExactSequenceFromPrintedDiagram(t *testing.T) {
+	const id = "linalg.func.exact"
+	reg := wave24Registry(t)
+	typ := grader.GradingType(linalgShippedTypes(t)[id])
+	if typ != grader.GradingNumeric {
+		t.Fatalf("%s grading type = %q, want numeric", id, typ)
+	}
+	router := grader.NewRouter()
+	defer router.Close()
+	for kp := 1; kp <= 3; kp++ {
+		t.Run(fmt.Sprintf("kp%d", kp), func(t *testing.T) {
+			for seed := int64(1); seed <= 1000; seed++ {
+				ctx := generator.GeneratorContext{KPOrdinal: kp, Seed: seed, Difficulty: float64((seed-1)%5) / 4}
+				p, err := reg.GenerateContext(id, ctx)
+				if err != nil {
+					t.Fatalf("seed %d: %v", seed, err)
+				}
+				var a, b, c int
+				if kp == 2 {
+					_, err = fmt.Sscanf(p.Question, `Consider the short exact sequence $0 \rightarrow \mathbb{R}^{%d} \rightarrow V \rightarrow \mathbb{R}^{%d} \rightarrow 0$.`, &a, &c)
+					b = a + c
+				} else {
+					_, err = fmt.Sscanf(p.Question, `Consider the short exact sequence $0 \rightarrow \mathbb{R}^{%d} \rightarrow \mathbb{R}^{%d} \rightarrow \mathbb{R}^{%d} \rightarrow 0$.`, &a, &b, &c)
+				}
+				if err != nil || a < 1 || c < 1 || a-b+c != 0 {
+					t.Fatalf("seed %d: invalid short exact sequence: %s", seed, p.Question)
+				}
+				if a != wave24Fact(t, p, "a") || b != wave24Fact(t, p, "b") || c != wave24Fact(t, p, "c") {
+					t.Fatalf("%s disagrees with facts %v", p.Question, p.Facts)
+				}
+				var want int
+				var ask, step string
+				switch kp {
+				case 1:
+					want = a - b + c
+					ask, step = "alternating sum", fmt.Sprintf("%d - %d + %d = 0", a, b, c)
+				case 2:
+					want = a + c
+					ask, step = `\dim V`, fmt.Sprintf("%d + %d = %d", a, c, want)
+				case 3:
+					// Discard the first and last arrows, not the injection or surjection.
+					want = strings.Count(p.Question, `\rightarrow`) - 2
+					ask, step = "nonzero domain and codomain", "4 - 2 = 2"
+				}
+				if !strings.Contains(p.Question, ask) || !strings.Contains(p.Explanation, step) {
+					t.Fatalf("seed %d: mismatched question and explanation: %s %s", seed, p.Question, p.Explanation)
+				}
+				key := strconv.Itoa(want)
+				if p.Answer != key || p.Facts["answer"] != key {
+					t.Fatalf("seed %d: %s: want %s, got %q with facts %v", seed, p.Question, key, p.Answer, p.Facts)
+				}
+				if !router.Grade(typ, p.Answer, key+".0").Correct || router.Grade(typ, p.Answer, strconv.Itoa(want+1)).Correct {
+					t.Fatalf("%s: grader must accept %d and reject %d", p.Question, want, want+1)
+				}
+			}
+		})
+	}
+}
+
 type wave24Case struct {
 	id   string
 	want func(t *testing.T, p generator.Problem, kp int) int
@@ -272,13 +332,16 @@ func TestWave24AnswersRecompute(t *testing.T) {
 		}},
 		{"linalg.func.exact", func(t *testing.T, p generator.Problem, kp int) int {
 			a, c := wave24Fact(t, p, "a"), wave24Fact(t, p, "c")
+			if b := wave24Fact(t, p, "b"); b != a+c {
+				t.Fatalf("%s: middle dimension %d, want %d", p.Question, b, a+c)
+			}
 			if kp == 1 {
 				return 0
 			}
 			if kp == 2 {
 				return a + c
 			}
-			return 3
+			return 2
 		}},
 		{"linalg.func.adjoint", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave24Fact(t, p, "n")

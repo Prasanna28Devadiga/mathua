@@ -413,18 +413,27 @@ func w24Quotient(kp int) generator.Problem {
 }
 
 func w24Exact(kp int) generator.Problem {
-	a, b, c := w24N(1, 50), w24N(1, 50), w24N(1, 50)
+	a, c := w24N(1, 50), w24N(1, 50)
+	b := a + c
 	f := map[string]string{}
 	w24I(f, "a", a)
 	w24I(f, "b", b)
 	w24I(f, "c", c)
+	middle := fmt.Sprintf(`\mathbb{R}^{%d}`, b)
+	if kp == 2 {
+		middle = "V"
+	}
+	stem := fmt.Sprintf(`Consider the short exact sequence \(0 \rightarrow \mathbb{R}^{%d} \rightarrow %s \rightarrow \mathbb{R}^{%d} \rightarrow 0\). `, a, middle, c)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A short exact sequence has middle dimension %d and end dimensions %d and %d. What is the alternating sum of dimensions?", b, a, c), "0", "Exactness makes the alternating sum vanish.", f)
+		return w24P(kp, stem+"What is the alternating sum of the three nonzero dimensions?", "0",
+			fmt.Sprintf(`Subtract the middle dimension from the sum of the other two: \(%d - %d + %d = 0\).`, a, b, c), f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A short exact sequence has end dimensions %d and %d. What is the dimension of the middle space?", a, c), strconv.Itoa(a+c), "The middle dimension is the sum of the ends.", f)
+		return w24P(kp, stem+`What is \(\dim V\)?`, strconv.Itoa(b),
+			fmt.Sprintf(`By exactness, the map out of \(V\) has kernel dimension %d and rank %d. Rank-nullity gives \(\dim V = %d + %d = %d\).`, a, c, a, c, b), f)
 	default:
-		return w24P(kp, fmt.Sprintf("A short exact sequence has %d maps between its three nonzero spaces. How many maps does it contain?", a+b+c), "3", "Two inclusions and one quotient map.", f)
+		return w24P(kp, stem+"How many of the displayed maps have nonzero domain and codomain?", "2",
+			`The first and last arrows involve the zero space. That leaves \(4 - 2 = 2\) maps: the injection into the middle space and the surjection out of it. A section of the surjection goes in the reverse direction and is not part of the sequence.`, f)
 	}
 }
 

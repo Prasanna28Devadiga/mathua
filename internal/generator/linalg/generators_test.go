@@ -78,6 +78,55 @@ func TestRankGen(t *testing.T)             { fuzzGen(t, &rankGen{}) }
 func TestCosineSimilarityGen(t *testing.T) { fuzzGen(t, &cosineSimilarityGen{}) }
 func TestParametricGen(t *testing.T)       { fuzzGen(t, &parametricGen{}) }
 
+func TestTriangularRankFromPrintedMatrix(t *testing.T) {
+	const id = "linalg.matrix.rank"
+	reg := generator.NewRegistry()
+	Register(reg)
+	typ := grader.GradingType(linalgShippedTypes(t)[id])
+	if typ != grader.GradingNumeric {
+		t.Fatalf("%s grading type = %q, want numeric", id, typ)
+	}
+	router := grader.NewRouter()
+	defer router.Close()
+
+	ranks := map[int]bool{}
+	var shifted bool
+	// Seed 3 at difficulty 0.5 used to key [[3,2,1],[0,0,3],[0,0,0]] as rank 1.
+	for seed := int64(1); seed <= 6000; seed++ {
+		ctx := generator.GeneratorContext{Seed: seed, Difficulty: float64((seed-1)%5) / 4}
+		p, err := reg.GenerateContext(id, ctx)
+		if err != nil {
+			t.Fatalf("%+v: %v", ctx, err)
+		}
+		if !strings.Contains(p.Question, "upper triangular") {
+			continue
+		}
+		m, ok := parseMatrix(p.Question)
+		if !ok || len(m) != 3 || len(m[0]) != 3 || m[1][0] != 0 || m[2][0] != 0 || m[2][1] != 0 {
+			t.Fatalf("%+v: expected a triangular matrix: %s", ctx, p.Question)
+		}
+		// Compute rank by elimination, not by counting diagonal entries.
+		rank := linalgRank(m)
+		ranks[rank] = true
+		key := strconv.Itoa(rank)
+		if p.Answer != key || !strings.Contains(p.Explanation, `\operatorname{rank}(A) = `+key) {
+			t.Fatalf("%+v: %s: want rank %d, got %q: %s", ctx, p.Question, rank, p.Answer, p.Explanation)
+		}
+		if m[1][1] == 0 && m[1][2] != 0 {
+			shifted = true
+			if !strings.Contains(p.Explanation, "(2, 3)") {
+				t.Fatalf("%s: missing off-diagonal pivot: %s", p.Question, p.Explanation)
+			}
+		}
+		if !router.Grade(typ, p.Answer, key+".0").Correct || router.Grade(typ, p.Answer, strconv.Itoa(rank-1)).Correct {
+			t.Fatalf("%s: grader must accept %d and reject %d", p.Question, rank, rank-1)
+		}
+	}
+	if !ranks[1] || !ranks[2] || !ranks[3] || !shifted {
+		t.Fatalf("missing triangular cases: ranks %v, off-diagonal pivot %t", ranks, shifted)
+	}
+}
+
 func TestFuzz(t *testing.T) {
 	reg := generator.NewRegistry()
 	Register(reg)
