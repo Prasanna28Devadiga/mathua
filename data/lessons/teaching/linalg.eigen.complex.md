@@ -1,10 +1,10 @@
 # Complex Eigenvalues
 
-This lesson develops Complex eigenvalues in linear algebra. It brings together A rotation has no real eigenvector, Complex conjugate pairs and Trace and determinant and connects the key steps through worked examples and checks. Use the definitions and conditions in each section before working the practice problems.
+This lesson develops Complex eigenvalues in linear algebra. It brings together A quarter turn has no real eigenvector, Complex conjugate pairs and Trace and determinant and connects the key steps through worked examples and checks. Use the definitions and conditions in each section before working the practice problems.
 
-## A rotation has no real eigenvector
+## A quarter turn has no real eigenvector
 
-A rotation in the plane generally has no real eigenvector, because no nonzero vector is mapped to a scalar multiple of itself. Its characteristic equation has a negative discriminant and therefore a conjugate pair of complex eigenvalues.
+A quarter turn sends each nonzero vector in the plane to a perpendicular vector, so no real eigenvector exists. The matrix $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ has characteristic equation $\lambda^2+1=0$ and eigenvalues $\pm i$. A half turn is different: it sends every vector to its negative.
 
 This section develops the idea and connects it to the surrounding linear algebra.
 
@@ -14,31 +14,35 @@ This section develops the idea and connects it to the surrounding linear algebra
 
 ## Complex conjugate pairs
 
-For a real matrix the nonreal eigenvalues occur in conjugate pairs. If p + qi is an eigenvalue then p - qi is also an eigenvalue, and the corresponding eigenvectors are conjugates as well.
+For a real matrix the nonreal eigenvalues occur in conjugate pairs. If $p+qi$ has eigenvector $v$, then $p-qi$ has eigenvector $\bar v$. For example, $\begin{pmatrix}1&-2\\2&1\end{pmatrix}$ sends $(1,-i)$ to $(1+2i,2-i)=(1+2i)(1,-i)$. Its other eigenvalue is $1-2i$.
 
 This section develops the idea and connects it to the surrounding linear algebra.
 
 - Recognise conjugate eigenvalues of a real matrix
 - Add and multiply a conjugate pair
-- Read the trace and determinant from the pair
+- Read the trace and determinant of a two-by-two matrix from the pair
 
 ## Trace and determinant
 
-The trace and determinant remain real even when the eigenvalues are complex. The trace is the sum of the pair and equals twice the real part, while the determinant is the product and equals the squared modulus of the pair.
+For a real $2\times 2$ matrix $A$ with eigenvalues $p\pm qi$, the characteristic polynomial is
+
+$$\det(tI-A)=t^2-(\mathrm{tr}\,A)t+\det A=(t-p-qi)(t-p+qi)=t^2-2pt+p^2+q^2.$$
+
+Comparing coefficients gives $\mathrm{tr}\,A=2p$ and $\det A=p^2+q^2$. In higher dimensions, sum or multiply **all** eigenvalues with algebraic multiplicity. For example, the eigenvalues $1+2i$, $1-2i$ and $3$ give trace $2+3=5$ and determinant $5\cdot3=15$.
 
 This section develops the idea and connects it to the surrounding linear algebra.
 
 - Use trace as the sum of eigenvalues
 - Use determinant as the product of eigenvalues
-- Recover a complex pair from trace and determinant
+- Recover a complex pair from the trace and determinant of a two-by-two matrix
 
 ## Theorem (complex eigenvalues come in conjugate pairs for real matrices)
 
-If $A$ is real and $Av=\lambda v$ with $\lambda\notin\mathbb R$, then $A\bar v=\bar\lambda\bar v$, so non-real eigenvalues occur in conjugate pairs with conjugate eigenvectors, and $A$ has a $2\times2$ rotation-scaling block in an appropriate real basis.
+If $A$ is real and $Av=\lambda v$ with $v\ne0$ and $\lambda\notin\mathbb R$, then $A\bar v=\bar\lambda\bar v$. The real and imaginary parts of $v$ span a real invariant plane. In a suitable basis of this plane, the matrix of the restriction is a rotation times a scaling.
 
 ## Proof
 
-Conjugating $Av=\lambda v$ and using that $A$ is real gives $A\bar v=\bar\lambda\bar v$. The pair $\{v,\bar v\}$ spans a real 2-dimensional invariant subspace in which $A$ acts as $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$ when $\lambda=a+bi$, because that block has eigenvalues $a\pm bi$ and the same restriction as $A$.
+Conjugating $Av=\lambda v$ and using that $A$ is real gives $A\bar v=\bar\lambda\bar v$. Write $\lambda=a+bi$ and $v=u-iw$ with $u,w$ real. They are independent: otherwise $v$ would be a complex multiple of a real eigenvector for a nonreal eigenvalue. Comparing real and imaginary parts gives $Au=au+bw$ and $Aw=-bu+aw$. In the basis $(u,w)$ the restriction is $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$.
 
 ## Worked example
 
@@ -56,11 +60,11 @@ $A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
 
 ### Common mistake
 
-Expecting real eigenvectors for a rotation, or forgetting that a real matrix cannot have a single non-real eigenvalue without its conjugate.
+Expecting a real eigenvector for a quarter turn, or forgetting that a real matrix cannot have a single non-real eigenvalue without its conjugate.
 
 ## Definition
 
-A rotation in the plane generally has no real eigenvector, because no nonzero vector is mapped to a scalar multiple of itself.
+A nonreal eigenvalue has the form $p+qi$ with $p,q$ real and $q\ne0$. For a real matrix its conjugate $p-qi$ is also an eigenvalue.
 
 ## Related concepts
 

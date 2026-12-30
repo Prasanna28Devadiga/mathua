@@ -5,7 +5,7 @@
     "subgoals": [
       "Define the trace",
       "Compute it",
-      "Note it is not visible on the diagonal"
+      "Distinguish the diagonal entries from the eigenvalues"
     ]
   },
   {
@@ -13,7 +13,7 @@
     "section": "Why it is the sum",
     "subgoals": [
       "Use the characteristic polynomial",
-      "Invoke the factor theorem",
+      "Apply Vieta's formula with the correct sign",
       "Conclude the identity"
     ]
   },

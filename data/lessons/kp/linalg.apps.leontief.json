@@ -4,7 +4,7 @@
     "section": "Consumption and Technology Matrices",
     "subgoals": [
       "Read a technology matrix by columns",
-      "Interpret row sums as internal consumption",
+      "Interpret row sums when each sector produces one unit",
       "Distinguish intermediate demand from final demand"
     ]
   },

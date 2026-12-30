@@ -10,23 +10,25 @@ Despite being so easy to read off, it carries information about the eigenvalues 
 
 ## Why it is the sum
 
-The trace equals the sum of the eigenvalues, counting each with its algebraic multiplicity. The reason is that the characteristic polynomial's second-highest coefficient is the trace with a sign, and that coefficient is also the sum of the roots by the factor theorem.
+For an $n\times n$ real or complex matrix $A$, count all its eigenvalues over the complex numbers with algebraic multiplicity. In $\det(tI-A)$ the coefficient of $t^{n-1}$ is $-\mathrm{tr}\,A$. By Vieta's formula it is also $-\sum_i\lambda_i$. Comparing the two gives $\mathrm{tr}\,A=\sum_i\lambda_i$.
 
-So the two descriptions of the same coefficient give the identity, which is why knowing one eigenvalue of a two-by-two matrix determines the other from the trace alone.
+For a two-by-two matrix, $\det(tI-A)=t^2-(\mathrm{tr}\,A)t+\det A$. Expanding $(t-\lambda_1)(t-\lambda_2)$ gives $t^2-(\lambda_1+\lambda_2)t+\lambda_1\lambda_2$. Thus the trace gives the sum and the determinant gives the product. Knowing the trace and one eigenvalue determines the other by subtraction.
 
 ## Using it
 
 The trace and the determinant together determine the eigenvalues of a two-by-two matrix, since they give their sum and their product. That is often enough to answer a question without computing a characteristic polynomial at all.
 
-For larger matrices the pair is no longer sufficient, and the whole polynomial is needed.
+For larger matrices the pair is not sufficient in general. For example, the eigenvalues $0,1,3$ and $0,2,2$ both give trace 4 and determinant 0.
 
 ## Theorem (trace and determinant as elementary symmetric functions)
 
-The trace equals the sum of the eigenvalues and the determinant equals their product, counted with algebraic multiplicity.
+For a real or complex square matrix, the trace equals the sum of the complex eigenvalues and the determinant equals their product, counted with algebraic multiplicity.
 
 ## Proof
 
 Write the characteristic polynomial as $\det(\lambda I-A)=\lambda^n-c_1\lambda^{n-1}+\cdots+(-1)^nc_n$. Expanding along the diagonal, the coefficient of $\lambda^{n-1}$ is $-\mathrm{tr}\,A$, and the constant term is $\det(-A)=(-1)^n\det A$. On the other hand the same polynomial equals $\prod(\lambda-\lambda_i)$, whose $\lambda^{n-1}$ coefficient is $-\sum\lambda_i$ and whose constant term is $(-1)^n\prod\lambda_i$. Comparing coefficients gives both identities.
+
+A change of basis by an invertible matrix $P$ preserves both quantities because $\det(tI-P^{-1}AP)=\det(P^{-1}(tI-A)P)=\det(tI-A)$.
 
 ## Worked example
 
@@ -44,7 +46,7 @@ For $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$.
 
 ### Common mistake
 
-Using the product of the diagonal entries as the determinant for a non-triangular matrix, or summing eigenvalues without multiplicity when there is a repeated root.
+Counting a repeated root only once. For $A=\begin{pmatrix}3&1\\0&3\end{pmatrix}$ the characteristic polynomial is $(t-3)^2$, so the trace is $3+3=6$ and the determinant is $3\cdot3=9$.
 
 ## Definition
 

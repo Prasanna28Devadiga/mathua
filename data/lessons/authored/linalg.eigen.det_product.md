@@ -4,29 +4,31 @@ This lesson develops The determinant as a product of eigenvalues in linear algeb
 
 ## The determinant
 
-The determinant measures the factor by which a matrix scales signed area, and it is computed from the entries by the cofactor expansion or the row-reduction rules.
+For a real $n\times n$ matrix $A$, the determinant measures the scale factor for signed $n$-dimensional volume (signed area when $n=2$).
 
-It equals the product of the eigenvalues, counting multiplicity, which is the second of the two invariants a matrix carries.
+An eigenvalue $\lambda$ satisfies $Av=\lambda v$ for a nonzero vector $v$, called an eigenvector. The determinant is the product of the eigenvalues over the complex numbers, each counted with its algebraic multiplicity. The determinant and trace are two examples of quantities unchanged by a change of basis, not the only ones.
 
 ## Why it is the product
 
-The characteristic polynomial has the determinant as its constant term, with a sign, and the constant term of a polynomial is the product of its roots up to the leading coefficient. Setting the two readings against each other gives the identity.
+Use the degree-$n$ characteristic polynomial $p(t)=\det(tI-A)$. Factoring over the complex numbers gives $p(t)=\prod_{i=1}^n(t-\lambda_i)$. Its constant term is both $\det(-A)=(-1)^n\det A$ and $(-1)^n\prod_i\lambda_i$. The signs cancel. With the other convention, $\det(A-tI)=(-1)^np(t)$, the constant term is $\det A$ directly.
 
 For a triangular matrix the entries on the diagonal are the eigenvalues, so the product is immediate: the determinant is the product of the diagonal entries.
 
 ## Both invariants together
 
-The trace gives the sum of the eigenvalues and the determinant their product, so for a two-by-two matrix the pair determines them completely. Knowing one eigenvalue and either invariant gives the other, which is why questions about a single unknown eigenvalue are usually one subtraction or one division.
+For a two-by-two matrix, the eigenvalues are the two complex roots of $t^2-(\mathrm{tr}\,A)t+\det A$, counted with multiplicity. For example, $A=\begin{pmatrix}2&1\\0&3\end{pmatrix}$ has trace 5 and determinant 6, so the polynomial is $t^2-5t+6=(t-2)(t-3)$. A quarter turn has trace 0 and determinant 1, giving roots $\pm i$ rather than real eigenvalues.
+
+Given one eigenvalue, subtract it from the trace to find the other. If the known eigenvalue $\lambda_1$ is nonzero, you can also divide: $\lambda_2=\det A/\lambda_1$. If $\lambda_1=0$, the determinant is zero whatever the other eigenvalue is.
 
 A determinant of zero says one eigenvalue is zero, which means the matrix collapses a direction, which is the same fact as it having no inverse.
 
 ## Theorem (determinant as the product of eigenvalues)
 
-For any square matrix, $\det A=\prod_i\lambda_i$ and $\det(A^k)=\prod_i\lambda_i^k$. In particular a matrix is singular exactly when 0 is an eigenvalue.
+For an $n\times n$ real or complex matrix $A$, let $\lambda_1,\ldots,\lambda_n$ be its complex eigenvalues counted with algebraic multiplicity. Then $\det A=\prod_i\lambda_i$ and $\det(A^k)=\prod_i\lambda_i^k$ for every positive integer $k$. In particular a matrix is singular exactly when 0 is an eigenvalue.
 
 ## Proof
 
-The constant term of $\det(\lambda I-A)$ is $\det(-A)=(-1)^n\det A$ and also $(-1)^n\prod\lambda_i$. Dividing by $(-1)^n$ gives the product formula. For powers, the eigenvalues of $A^k$ are $\lambda_i^k$ because $Av=\lambda v$ implies $A^kv=\lambda^kv$, and a triangularisation shows there are no others; the product formula then applies.
+The constant term of $\det(\lambda I-A)$ is $\det(-A)=(-1)^n\det A$ and also $(-1)^n\prod\lambda_i$. Dividing by $(-1)^n$ gives the product formula. Multiplicativity of the determinant gives $\det(A^k)=(\det A)^k=\prod_i\lambda_i^k$.
 
 ## Worked example
 
@@ -48,7 +50,7 @@ Multiplying only the distinct eigenvalues, or expecting the determinant of a sum
 
 ## Definition
 
-The determinant measures the factor by which a matrix scales signed area, and it is computed from the entries by the cofactor expansion or the row-reduction rules.
+For a real square matrix, the determinant is the factor by which it scales signed volume in its dimension. In two dimensions this is signed area.
 
 ## Related concepts
 

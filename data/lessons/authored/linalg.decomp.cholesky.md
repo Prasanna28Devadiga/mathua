@@ -1,10 +1,10 @@
 # Cholesky decomposition
 
-The Cholesky decomposition writes a positive-definite matrix as L times L transpose, with L lower triangular. It is the matrix square root used in least squares and simulation.
+The Cholesky decomposition of a real symmetric positive-definite matrix $A$ is $A=LL^{\mathsf T}$. The factor $L$ is lower triangular with positive diagonal. In general $L^2\ne A$.
 
 ## The Cholesky factor
 
-For a 2x2 positive-definite matrix, the factor L has the form p, 0, q, r. The (1,1) entry of A is p squared. The (2,1) entry is p times q, and the (2,2) entry is q squared plus r squared.
+For a real symmetric positive-definite $2\times 2$ matrix, the Cholesky factor is $L=\begin{pmatrix}p&0\\q&r\end{pmatrix}$ with positive diagonal entries $p$ and $r$. Multiplying gives $A=LL^{\mathsf T}=\begin{pmatrix}p^2&pq\\pq&q^2+r^2\end{pmatrix}$.
 
 ## Reading the factor
 
@@ -36,15 +36,15 @@ Factor $A=\begin{pmatrix}4&2\\2&5\end{pmatrix}$.
 
 **Answer.** $L=\begin{pmatrix}2&0\\1&2\end{pmatrix}$.
 
-**Check.** $LL^{\mathsf T}=\begin{pmatrix}4&2\\2&1+4\end{pmatrix}=\begin{pmatrix}4&2\\2&5\end{pmatrix}$.
+**Check.** $LL^{\mathsf T}=\begin{pmatrix}4&2\\2&1+4\end{pmatrix}=\begin{pmatrix}4&2\\2&5\end{pmatrix}$ and $\det A=4\cdot5-2^2=16=(2\cdot2)^2$.
 
 ### Common mistake
 
-Taking a negative square root, so $L$ has a negative diagonal. The convention is positive diagonal, which is what makes the factorisation unique.
+Taking a negative square root, so $L$ has a negative diagonal. The convention is positive diagonal, which is what makes the factorisation unique. For $A=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ the problem is different: $r^2=-1$ has no real solution. This matrix is symmetric but not positive definite.
 
 ## Definition
 
-It is the matrix square root used in least squares and simulation.
+The Cholesky factor of a real symmetric positive-definite matrix $A$ is the unique lower triangular matrix $L$ with positive diagonal such that $A=LL^{\mathsf T}$.
 
 ## Related concepts
 

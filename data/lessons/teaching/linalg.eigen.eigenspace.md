@@ -16,7 +16,11 @@ The geometric multiplicity of $\lambda$ is $\dim E_\lambda$, equivalently $n - \
 
 ## Algebraic versus Geometric Multiplicity
 
-The algebraic multiplicity is the power of $(t - \lambda)$ in the characteristic polynomial. The geometric multiplicity can never exceed it. A matrix is diagonalisable exactly when the geometric multiplicities add up to $n$, which happens exactly when every eigenvalue has geometric multiplicity equal to its algebraic multiplicity.
+The algebraic multiplicity of $\lambda$ is the exponent of $(t-\lambda)$ in the characteristic polynomial. The geometric multiplicity can never exceed it.
+
+An $n\times n$ matrix is diagonalisable over a field exactly when the dimensions of its eigenspaces over that field add up to $n$. Indeed, bases from distinct eigenspaces together form an independent set, so this sum counts the independent eigenvectors available for a basis.
+
+Equivalently, the characteristic polynomial must **split** into linear factors over the field and each eigenvalue must have equal geometric and algebraic multiplicities. When the polynomial splits, the algebraic multiplicities sum to $n$, so any shortfall in a single eigenspace rules out an eigenbasis. A quarter turn in the real plane has characteristic polynomial $t^2+1$. There are no real eigenvalues to check, but there is no real eigenbasis either.
 
 ## Theorem (eigenspaces are null spaces)
 
@@ -24,7 +28,7 @@ For an eigenvalue $\lambda$, the set $E_\lambda=\{v:Av=\lambda v\}$ is the null 
 
 ## Proof
 
-$E_\lambda=\ker(A-\lambda I)$ is a kernel, so it is closed under addition and scalar multiplication and contains 0. For the inequality, choose a basis of $E_\lambda$ and extend it to a basis of the whole space; in that basis $A-\lambda I$ has a block of zeros of size $\dim E_\lambda$, so the factor $(\lambda-\mu)^{\dim E_\lambda}$ divides the characteristic polynomial.
+$E_\lambda=\ker(A-\lambda I)$ is a kernel, so it is closed under addition and scalar multiplication and contains 0. Extend a basis of $E_\lambda$ to a basis of the whole space. If $r=\dim E_\lambda$, the first $r$ columns of $A-\lambda I$ in this basis are zero. The first $r$ columns of $tI-A$ therefore each contain a factor $t-\lambda$, so $(t-\lambda)^r$ divides $\det(tI-A)$.
 
 ## Worked example
 
@@ -42,7 +46,7 @@ Find $E_2$ for $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$.
 
 ### Common mistake
 
-Reporting the algebraic multiplicity as the dimension of the eigenspace. For $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ the eigenvalue 1 has multiplicity 2 but $E_1$ is one-dimensional.
+Reporting the algebraic multiplicity as the dimension of the eigenspace. For $A=\begin{pmatrix}2&1\\0&2\end{pmatrix}$ the characteristic polynomial is $(t-2)^2$ but $(A-2I)(x,y)=(y,0)$. Thus $E_2=\mathrm{span}\{(1,0)\}$ has dimension 1 and $A$ is not diagonalisable.
 
 ## Definition
 

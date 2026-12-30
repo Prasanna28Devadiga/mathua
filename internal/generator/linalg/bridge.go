@@ -253,7 +253,7 @@ func (g *eigenspaceGen) Generate(ctx generator.GeneratorContext) generator.Probl
 			b = a%3 + 1
 		}
 		return linalgBridgeProblem(o,
-			fmt.Sprintf("A 3 by 3 matrix has characteristic polynomial $(t - %d)^{%d} (t - %d)^{%d}$. What is the algebraic multiplicity of eigenvalue %d? (enter a number)", a, p, b, q, a),
+			fmt.Sprintf("A %d by %d matrix has characteristic polynomial $(t - %d)^{%d} (t - %d)^{%d}$. What is the algebraic multiplicity of eigenvalue %d? (enter a number)", p+q, p+q, a, p, b, q, a),
 			strconv.Itoa(p),
 			fmt.Sprintf("The exponent on the factor $(t - %d)$ is %d, so the algebraic multiplicity is %d.", a, p, p),
 			map[string]string{"kind": "algebraic_multiplicity", "answer": strconv.Itoa(p)},
@@ -310,17 +310,6 @@ func (g *homogeneousSystemsGen) Generate(ctx generator.GeneratorContext) generat
 
 type leontiefGen struct{}
 
-func linalgDecimal4(numer int) string {
-	s := fmt.Sprintf("%d.%04d", numer/10000, numer%10000)
-	for len(s) > 0 && s[len(s)-1] == '0' {
-		s = s[:len(s)-1]
-	}
-	if len(s) > 0 && s[len(s)-1] == '.' {
-		s = s[:len(s)-1]
-	}
-	return s
-}
-
 func (g *leontiefGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	o := linalgBridgeOrdinal(ctx)
 	switch o {
@@ -329,9 +318,9 @@ func (g *leontiefGen) Generate(ctx generator.GeneratorContext) generator.Problem
 		b := 10 + rand.Intn(31)
 		ans := a + b
 		return linalgBridgeProblem(o,
-			fmt.Sprintf("A two-sector technology matrix has first row [%d%%, %d%%]. What percentage of sector 1 output is consumed internally per unit of total production? (enter a number)", a, b),
+			fmt.Sprintf("A two-sector technology matrix has first row [%d%%, %d%%]. If each sector produces one unit, what percentage of sector 1's output is consumed internally? (enter a number)", a, b),
 			strconv.Itoa(ans),
-			fmt.Sprintf("Add the first-row coefficients: %d + %d = %d percent.", a, b, ans),
+			fmt.Sprintf("Each sector produces one unit, so the two inputs use %d + %d = %d percent of sector 1's output.", a, b, ans),
 			map[string]string{"kind": "row_sum", "answer": strconv.Itoa(ans)},
 		)
 	case 2:
@@ -343,9 +332,9 @@ func (g *leontiefGen) Generate(ctx generator.GeneratorContext) generator.Problem
 			ans = ans[:len(ans)-3]
 		}
 		return linalgBridgeProblem(o,
-			fmt.Sprintf("A one-sector economy consumes %d%% of its own output and must meet final demand %d. What total output is required? (enter a number)", a, d),
+			fmt.Sprintf("A one-sector economy consumes %d%% of its own output and must meet final demand %d. What total output is required? Round to the nearest hundredth. (enter a number)", a, d),
 			ans,
-			fmt.Sprintf("Output is d/(1-a) = %d/(1-%d/100) = %s.", d, a, ans),
+			fmt.Sprintf("Output is d/(1-a) = %d/(1-%d/100). To the nearest hundredth this is %s.", d, a, ans),
 			map[string]string{"kind": "one_sector_output", "answer": ans},
 		)
 	default:
@@ -354,7 +343,8 @@ func (g *leontiefGen) Generate(ctx generator.GeneratorContext) generator.Problem
 		c := 10 + rand.Intn(31)
 		d := 10 + rand.Intn(31)
 		numer := (100-a)*(100-d) - b*c
-		ans := linalgDecimal4(numer)
+		// Keep all four places: the numeric grader uses the last place to set its tolerance.
+		ans := fmt.Sprintf("%d.%04d", numer/10000, numer%10000)
 		return linalgBridgeProblem(o,
 			fmt.Sprintf("A two-sector technology matrix is A = [[%d%%, %d%%], [%d%%, %d%%]]. What is det(I - A)? (enter a decimal)", a, b, c, d),
 			ans,
@@ -551,7 +541,7 @@ func (g *complexEigenGen) Generate(ctx generator.GeneratorContext) generator.Pro
 	case 1:
 		ans := -4 * a * a
 		return linalgBridgeProblem(o,
-			fmt.Sprintf("The rotation matrix $\\begin{pmatrix} 0 & -%d \\\\ %d & 0 \\end{pmatrix}$ has characteristic polynomial $\\lambda^2 + %d$. What is the discriminant of $\\lambda^2 + %d$? (enter a number)", a, a, a*a, a*a),
+			fmt.Sprintf("The scaled quarter-turn matrix $\\begin{pmatrix} 0 & -%d \\\\ %d & 0 \\end{pmatrix}$ has characteristic polynomial $\\lambda^2 + %d$. What is the discriminant of $\\lambda^2 + %d$? (enter a number)", a, a, a*a, a*a),
 			strconv.Itoa(ans),
 			fmt.Sprintf("For $\\lambda^2 + %d$, the discriminant is $0^2 - 4 \\cdot 1 \\cdot %d = %d$, so the eigenvalues are not real.", a*a, a*a, ans),
 			map[string]string{"kind": "discriminant", "answer": strconv.Itoa(ans)},
