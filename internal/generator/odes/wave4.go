@@ -370,12 +370,15 @@ func w4Multistep(kp int) generator.Problem {
 	default:
 		r := w4OR(-3, 3)
 		w4OI(f, "root", r)
-		stable := 0
-		if r >= -1 && r <= 1 {
-			stable = 1
+		q := fmt.Sprintf(`A two-step method's first characteristic polynomial has roots \(1\) and \(%d\), counted with multiplicity. Does the method satisfy the zero-stability root condition? Enter 1 for yes and 0 for no.`, r)
+		switch {
+		case r == 1:
+			return w4O(kp, q, "0", `The root \(1\) is double. Every root on the unit circle must be simple, so the method fails the root condition.`, f)
+		case r < -1 || r > 1:
+			return w4O(kp, q, "0", fmt.Sprintf(`The root \(%d\) lies outside the unit circle, so the method fails the root condition.`, r), f)
+		default:
+			return w4O(kp, q, "1", fmt.Sprintf(`The roots \(1\) and \(%d\) are distinct and both have modulus at most one. Each root on the unit circle is simple.`, r), f)
 		}
-		return w4O(kp, fmt.Sprintf("A multistep method has a characteristic root \\(r=%d\\). Does it satisfy the zero-stability root condition? Enter 1 for yes and 0 for no.", r), strconv.Itoa(stable),
-			fmt.Sprintf("Zero stability requires every root to satisfy \\(|r|\\le1\\), with roots on the unit circle simple. For \\(r=%d\\) the answer is %d.", r, stable), f)
 	}
 }
 

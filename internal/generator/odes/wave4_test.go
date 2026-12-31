@@ -154,8 +154,9 @@ func w4TestODEAnswer(t *testing.T, kind string, kp int, p generator.Problem) int
 		if kp == 2 {
 			return 2
 		}
+		// The other root is 1, so r = 1 would repeat a unit root.
 		r := w4TestInt(t, p, "root")
-		if r >= -1 && r <= 1 {
+		if r >= -1 && r < 1 {
 			return 1
 		}
 		return 0
