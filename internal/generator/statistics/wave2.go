@@ -429,10 +429,12 @@ func (g *w2IndependenceGen) Generate(ctx generator.GeneratorContext) generator.P
 		pabNum := a * b
 		correct := w2Independent
 		if rand.Intn(2) == 0 {
-			maxNum := minInt(a, b) * 10
-			pabNum = 1 + rand.Intn(maxNum)
-			for pabNum == a*b {
-				pabNum = 1 + rand.Intn(maxNum)
+			// In hundredths, the overlap must leave a nonnegative probability
+			// for neither event. Skip the one value that means independence.
+			lo, hi := 10*max(0, a+b-10), 10*min(a, b)
+			pabNum = lo + rand.Intn(hi-lo)
+			if pabNum >= a*b {
+				pabNum++
 			}
 			correct = w2NotIndependent
 		}
@@ -555,17 +557,21 @@ func (g *w2MutuallyExclusiveGen) Generate(ctx generator.GeneratorContext) genera
 	switch ordinal {
 	case 1:
 		a := 1 + rand.Intn(9)
-		b := 1 + rand.Intn(9)
-		pab := 0
+		var b, pab int
 		correct := w2MutuallyExclusive
 		if rand.Intn(2) == 0 {
-			pab = 1 + rand.Intn(minInt(a, b))
+			b = 1 + rand.Intn(9)
+			lo := max(1, a+b-10)
+			pab = lo + rand.Intn(min(a, b)-lo+1)
 			correct = w2NotMutuallyExclusive
+		} else {
+			// Disjoint events must fit in the same sample space.
+			b = 1 + rand.Intn(10-a)
 		}
 		explanation := fmt.Sprintf("Events are mutually exclusive exactly when \\(P(A \\text{ and } B) = 0\\). Here that probability is \\(%s\\), so the events are %s.",
 			w2LatexFrac(pab, 10), strings.ToLower(correct))
 		return w2Done(w2Decision(
-			fmt.Sprintf("Events A and B have \\(P(A) = %s\\), \\(P(B) = %s\\) and \\(P(A \\text{ and } B) = %s\\). Are A and B mutually exclusive?",
+			fmt.Sprintf("In a sample space with ten equally likely outcomes, events A and B have \\(P(A) = %s\\), \\(P(B) = %s\\) and \\(P(A \\text{ and } B) = %s\\). Are A and B mutually exclusive?",
 				w2LatexFrac(a, 10), w2LatexFrac(b, 10), w2LatexFrac(pab, 10)),
 			correct, w2OtherExclusive(correct), explanation,
 			map[string]string{
@@ -948,7 +954,9 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 	phatNum := 2 + rand.Intn(7)
 	phatDen := 10
 	phat := float64(phatNum) / float64(phatDen)
-	sizes := []int{50, 64, 96, 100, 150, 200, 300, 400, 500}
+	// Each tenth must represent whole respondents. Avoid halfway rounding
+	// cases too (e.g. n=100, p=0.5 and z=1.645 give a margin of 0.08225).
+	sizes := []int{50, 60, 90, 120, 150, 200, 300, 400, 500}
 	n := sizes[rand.Intn(len(sizes))]
 	type zChoice struct {
 		z    float64
@@ -964,7 +972,7 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 			Question: fmt.Sprintf("A poll of %d respondents finds a sample proportion of \\(%s\\). What is the standard error of the sample proportion? (round to four decimal places)",
 				n, w2LatexFrac(phatNum, phatDen)),
 			Answer: w2Decimal(se, 4),
-			Explanation: fmt.Sprintf("The standard error is \\(\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}} = \\sqrt{\\frac{%s \\times %s}{%d}} = %s\\).",
+			Explanation: fmt.Sprintf("The standard error is \\(\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}} = \\sqrt{\\frac{%s \\times %s}{%d}} \\approx %s\\).",
 				w2LatexFrac(phatNum, phatDen), w2LatexFrac(phatDen-phatNum, phatDen), n,
 				w2Decimal(se, 4)),
 			Facts: map[string]string{
@@ -980,9 +988,8 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 			Question: fmt.Sprintf("A poll of %d respondents finds a sample proportion of \\(%s\\). Using the critical value \\(z^* = %s\\), what is the margin of error? (round to four decimal places)",
 				n, w2LatexFrac(phatNum, phatDen), zc.text),
 			Answer: w2Decimal(margin, 4),
-			Explanation: fmt.Sprintf("The standard error is the square root of the Bernoulli variance over n, and the margin is \\(z^* \\sqrt{\\frac{\\hat p(1-\\hat p)}{n}} = %s \\times \\sqrt{\\frac{%s}{%d}} = %s \\times %s = %s\\).",
-				zc.text, w2LatexFrac(phatNum*(phatDen-phatNum), phatDen*phatDen), n,
-				zc.text, w2Decimal(se, 4), w2Decimal(margin, 4)),
+			Explanation: fmt.Sprintf("The standard error is the square root of the Bernoulli variance over n, and the margin is \\(z^* \\sqrt{\\frac{\\hat p(1-\\hat p)}{n}} = %s \\times \\sqrt{\\frac{%s}{%d}} \\approx %s\\).",
+				zc.text, w2LatexFrac(phatNum*(phatDen-phatNum), phatDen*phatDen), n, w2Decimal(margin, 4)),
 			Facts: map[string]string{
 				"phat_num": strconv.Itoa(phatNum),
 				"phat_den": strconv.Itoa(phatDen),
@@ -997,9 +1004,8 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 			Question: fmt.Sprintf("A poll of %d respondents finds a sample proportion of \\(%s\\). Using the critical value \\(z^* = %s\\), what is the lower endpoint of the confidence interval? (round to four decimal places)",
 				n, w2LatexFrac(phatNum, phatDen), zc.text),
 			Answer: w2Decimal(lower, 4),
-			Explanation: fmt.Sprintf("The standard error is the square root of the Bernoulli variance over n, and the margin is \\(%s \\times \\sqrt{\\frac{%s}{%d}} = %s\\), so the lower endpoint is \\(%s - %s = %s\\).",
-				zc.text, w2LatexFrac(phatNum*(phatDen-phatNum), phatDen*phatDen), n,
-				w2Decimal(margin, 4), w2Decimal(phat, 4), w2Decimal(margin, 4), w2Decimal(lower, 4)),
+			Explanation: fmt.Sprintf("Subtract the critical value times the standard error from the sample proportion. The lower endpoint is \\(%s - %s \\cdot \\sqrt{\\frac{%s}{%d}} \\approx %s\\).",
+				w2LatexFrac(phatNum, phatDen), zc.text, w2LatexFrac(phatNum*(phatDen-phatNum), phatDen*phatDen), n, w2Decimal(lower, 4)),
 			Facts: map[string]string{
 				"phat_num": strconv.Itoa(phatNum),
 				"phat_den": strconv.Itoa(phatDen),

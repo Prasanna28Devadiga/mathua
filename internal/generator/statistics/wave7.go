@@ -251,8 +251,9 @@ func w7Percentile(kp int) generator.Problem {
 		return w7S(kp, fmt.Sprintf("A sorted data set has %d values: %s. Using the nearest-rank method, what is the %dth percentile? (enter a number)", n, w7Join(vals), p), strconv.Itoa(value),
 			fmt.Sprintf("The position is %d, so the %dth percentile is %d.", idx, p, value), f)
 	default:
-		return w7S(kp, fmt.Sprintf("A sorted data set has %d values: %s. Using the nearest-rank method, how many values lie below the %dth percentile? (enter a number)", n, w7Join(vals), p), strconv.Itoa(idx-1),
-			fmt.Sprintf("The percentile sits at position %d, so %d values lie below it.", idx, idx-1), f)
+		below := sort.SearchInts(vals, value) // The first occurrence excludes ties at the cutoff.
+		return w7S(kp, fmt.Sprintf("A sorted data set has %d values: %s. Using the nearest-rank method, how many values lie strictly below the %dth percentile? (enter a number)", n, f["values"], p), strconv.Itoa(below),
+			fmt.Sprintf("The value at position %d is %d. Its first occurrence is at position %d, so the count strictly below it is %d.", idx, value, below+1, below), f)
 	}
 }
 
@@ -306,7 +307,7 @@ func w7Midrange(kp int) generator.Problem {
 func w7Union(kp int) generator.Problem {
 	pa := w7R(20, 60)
 	pb := w7R(20, 60)
-	inter := w7R(5, minInt(pa, pb)-5)
+	inter := w7R(max(5, pa+pb-100), minInt(pa, pb)-5)
 	union := pa + pb - inter
 	f := map[string]string{}
 	for k, v := range map[string]int{"pa": pa, "pb": pb, "intersection": inter, "union": union} {

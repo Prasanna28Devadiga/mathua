@@ -745,16 +745,21 @@ func (g *rmsGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	scale := int(1 + ctx.Difficulty*5)
 	a := rand.Intn(max(1, scale*2)) + 1
 	b := rand.Intn(max(1, scale*2)) + 1
-	sq := float64(a*a + b*b)
-	p := int(sq / 2)
-	rms := int(math.Sqrt(float64(p)))
-	for rms*rms != p {
-		a = rand.Intn(8) + 1
-		b = a
-		sq = float64(a*a + b*b)
-		p = int(sq / 2)
-		rms = int(math.Sqrt(float64(p)))
+	sumSquares := a*a + b*b
+	rms := int(math.Sqrt(float64(sumSquares) / 2))
+	if 2*rms*rms != sumSquares {
+		// Keep the answer integral without rounding or falling back to a = b.
+		// Scaling (1, 7) or (7, 17) scales its RMS (5 or 13) by the same factor.
+		k := 1 + rand.Intn(max(1, scale))
+		a, b, rms = k, 7*k, 5*k
+		if rand.Intn(2) == 0 {
+			a, b, rms = 7*k, 17*k, 13*k
+		}
+		if rand.Intn(2) == 0 {
+			a, b = b, a
+		}
 	}
+	p := rms * rms
 	return generator.Problem{
 		Question:    fmt.Sprintf("Find the root mean square (RMS) of %d and %d.", a, b),
 		Answer:      fmt.Sprintf("%d", rms),

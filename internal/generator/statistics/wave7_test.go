@@ -130,7 +130,11 @@ func w7IntegerAnswer(t *testing.T, p generator.Problem, kind string, kp int) int
 		case 2:
 			return vals[idx-1]
 		default:
-			return idx - 1
+			below := idx - 1
+			for below > 0 && vals[below-1] == vals[idx-1] {
+				below--
+			}
+			return below
 		}
 	case "trimmed_mean":
 		vals := w7List(t, p, "values")

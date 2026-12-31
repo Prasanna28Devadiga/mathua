@@ -1,6 +1,6 @@
 # Percentiles
 
-The kth percentile is a value below which about k percent of the data fall, so the 90th percentile of a score distribution is the mark that nine tenths of the candidates fall short of.
+Under the nearest-rank rule, the kth percentile is the smallest observed value with at least k percent of the data at or below it. For example, at least 90 percent of the scores are at or below the 90th percentile.
 
 ## The nearest-rank rule
 
@@ -8,11 +8,11 @@ One common definition takes the nearest rank. For \(n\) ordered values, compute 
 
 ## Reading a percentile
 
-A percentile is a position, not a percentage score. A learner at the 80th percentile scored better than about 80 percent of the group and worse than the other 20 percent; that raw score could be 62 out of 100. In a group of 250 candidates the 80th percentile is at position \(0.8 \times 250 = 200\).
+The rank is a position in the sorted list. The percentile is the score at that position. In a group of 250 candidates the 80th percentile is the score at position \(0.8 \times 250 = 200\).
 
 ## Counting below
 
-The count below a percentile is recovered by multiplying. If 480 learners sit a test and the 35th percentile is 41 marks, then about \(0.35 \times 480 = 168\) learners scored below 41. The word about matters because ties and the rounding rule move the answer by a few cases, so a check against the raw data is worth the minute it takes.
+Count only scores strictly smaller than the percentile. If a score first occurs at position 200, there are 199 lower scores. If the same score fills positions 195 through 200, only 194 scores are lower. Tied scores count towards the number at or below the percentile, not the number below it.
 
 A percentile is therefore a statement about rank in a particular sample; it should be quoted with the sample size that gave it meaning.
 
@@ -27,7 +27,7 @@ Find the 25th and 90th percentiles by the nearest-rank rule and check how many s
 1. For the 25th percentile, \(0.25\times10=2.5\), which rounds up to 3, so the percentile is the third value, 18.
 2. For the 90th percentile, \(0.9\times10=9\), so it is the ninth value, 35.
 3. Two of the ten scores lie below 18, which is 20 percent rather than exactly 25 percent; with so few values the percentile can only land on an observed score.
-4. Nine of the ten lie below 35, which is 90 percent, as intended.
+4. Eight of the ten scores lie below 35. Including 35 itself gives nine scores at or below it, or 90 percent.
 
 ## Derivation
 
@@ -39,11 +39,11 @@ which is the generalised inverse of \(F\). For a continuous distribution with st
 
 ### Common mistake
 
-A percentile is not a percentage of correct answers. Scoring 62 marks and sitting at the 80th percentile says nothing about 62 out of 100; it says that about 80 percent of that group scored lower. Comparing percentiles from two groups of different composition also compares the groups, not the candidates.
+A percentile is not a percentage of correct answers. If 62 marks is the 80th percentile, at least 80 percent of the group scored 62 or less. This does not say how many scored strictly less than 62 or how many marks were available.
 
 ## Definition
 
-The kth percentile is a value below which about k percent of the data fall, so the 90th percentile of a score distribution is the mark that nine tenths of the candidates fall short of.
+For the nearest-rank method, the kth percentile is the observation at rank \(\lceil kn/100\rceil\) in the sorted sample.
 
 ## Related concepts
 

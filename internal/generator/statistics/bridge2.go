@@ -320,8 +320,11 @@ func (g *outlierGen) Generate(ctx generator.GeneratorContext) generator.Problem 
 			Facts:       map[string]string{"kind": "upper_fence", "answer": strconv.Itoa(upper)},
 		}
 	default:
-		base := q1 + iqr/2
-		vals := []int{q1 - iqr, q1, base, q3, q3 + iqr, q3 + 2*iqr, q3 + 3*iqr}
+		// In seven ordered observations, positions 2 and 6 are the medians
+		// of the two halves. Only the endpoints can cross the fences.
+		left := q1 - 1 - rand.Intn(2*iqr)
+		right := q3 + 1 + rand.Intn(2*iqr)
+		vals := []int{left, q1, q1 + 1, q1 + iqr/2, q3 - 1, q3, right}
 		rand.Shuffle(len(vals), func(i, j int) { vals[i], vals[j] = vals[j], vals[i] })
 		low := q1 - 3*iqr/2
 		high := q3 + 3*iqr/2
@@ -334,7 +337,7 @@ func (g *outlierGen) Generate(ctx generator.GeneratorContext) generator.Problem 
 		return generator.Problem{
 			Question:    fmt.Sprintf("A data set has first quartile %d, third quartile %d and values %v. Using the 1.5 IQR rule, how many values are outside the fences? (enter a number)", q1, q3, vals),
 			Answer:      strconv.Itoa(count),
-			Explanation: fmt.Sprintf("The fences are %d and %d, and %d values lie outside them.", low, high, count),
+			Explanation: fmt.Sprintf("The IQR is %d - %d = %d. The fences are %d and %d. Count only values strictly below the lower fence or above the upper fence: %d.", q3, q1, iqr, low, high, count),
 			Facts:       map[string]string{"kind": "outliers", "answer": strconv.Itoa(count)},
 		}
 	}
