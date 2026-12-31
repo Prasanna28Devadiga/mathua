@@ -1,6 +1,6 @@
 # Cholesky decomposition
 
-The Cholesky decomposition of a real symmetric positive-definite matrix $A$ is $A=LL^{\mathsf T}$. The factor $L$ is lower triangular with positive diagonal. In general $L^2\ne A$.
+The Cholesky decomposition of a real symmetric positive-definite matrix $A$ is $A=LL^{\mathsf T}$. The factor $L$ is lower triangular with positive diagonal. Think of each entry of $A$ as the dot product of two rows of $L$. That is why the second factor is the transpose of $L$, not $L$ itself. In general $L^2\ne A$.
 
 ## The Cholesky factor
 
